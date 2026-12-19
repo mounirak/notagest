@@ -14,7 +14,7 @@ return [
     'status' => 'Statut',
     'invalid_party' => 'Cette partie n’appartient pas au dossier sélectionné.',
     'saved' => 'Demande enregistrée.',
-    'statuses' => ['pending' => 'En attente'],
+    'statuses' => ['pending' => 'En attente', 'submitted' => 'À contrôler', 'accepted' => 'Acceptée', 'rejected' => 'Refusée'],
     'fields' => [
         'dossier_id' => 'Dossier',
         'participation_id' => 'Partie concernée',

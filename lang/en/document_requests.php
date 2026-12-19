@@ -14,7 +14,7 @@ return [
     'status' => 'Status',
     'invalid_party' => 'This party does not belong to the selected case file.',
     'saved' => 'Request saved.',
-    'statuses' => ['pending' => 'Pending'],
+    'statuses' => ['pending' => 'Pending', 'submitted' => 'Awaiting review', 'accepted' => 'Accepted', 'rejected' => 'Rejected'],
     'fields' => [
         'dossier_id' => 'Case file',
         'participation_id' => 'Recipient',

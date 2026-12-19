@@ -25,7 +25,7 @@
                 @forelse($requests as $item)
                     <tr>
                         <td>
-                            <bdi>{{ $item->title }}</bdi>
+                            <a href="{{ route('document-versions.show', $item) }}"><bdi>{{ $item->title }}</bdi></a>
                             @if($item->instructions)
                                 <div class="small text-muted text-break" dir="auto">{{ $item->instructions }}</div>
                             @endif

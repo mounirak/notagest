@@ -14,7 +14,7 @@ return [
     'status' => 'الحالة',
     'invalid_party' => 'هذا الطرف لا ينتمي إلى الملف المحدد.',
     'saved' => 'تم حفظ الطلب.',
-    'statuses' => ['pending' => 'في الانتظار'],
+    'statuses' => ['pending' => 'في الانتظار', 'submitted' => 'في انتظار المراجعة', 'accepted' => 'مقبولة', 'rejected' => 'مرفوضة'],
     'fields' => [
         'dossier_id' => 'الملف',
         'participation_id' => 'الطرف المعني',

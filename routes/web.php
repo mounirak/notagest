@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentRequestController;
+use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureDocumentRequestsReady;
+use App\Http\Middleware\EnsureDocumentVersionsReady;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,6 +29,22 @@ Route::middleware('auth')->group(function () {
         ->only(['index', 'create', 'store'])
         ->names('document-requests')
         ->middleware(['role:notaire|secretaire', EnsureDocumentRequestsReady::class]);
+
+    Route::middleware([EnsureDocumentVersionsReady::class])->group(function () {
+        Route::get('/mes-documents', [DocumentVersionController::class, 'index'])
+            ->middleware('role:client')->name('document-versions.client-index');
+
+        Route::prefix('demandes-documents/{documentRequest}/versions')->name('document-versions.')->group(function () {
+            Route::get('/', [DocumentVersionController::class, 'show'])
+                ->middleware('role:client|notaire|secretaire')->name('show');
+            Route::post('/', [DocumentVersionController::class, 'store'])
+                ->middleware('role:client')->name('store');
+            Route::get('/{version}/telechargement', [DocumentVersionController::class, 'download'])
+                ->whereNumber('version')->middleware('role:client|notaire|secretaire')->name('download');
+            Route::patch('/{version}', [DocumentVersionController::class, 'review'])
+                ->whereNumber('version')->middleware('role:notaire|secretaire')->name('review');
+        });
+    });
 
     // chacun ajoute ses routes ici, par exemple :
     // Route::resource('dossiers', DossierController::class);

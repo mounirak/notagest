@@ -44,7 +44,7 @@
 
         @role('client')
             <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
-            <a href="#">{{ __('messages.documents') }}</a>
+            <a href="{{ route('document-versions.client-index') }}" class="{{ request()->routeIs('document-versions.*') ? 'active' : '' }}">{{ __('messages.documents') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
         @endrole
