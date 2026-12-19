@@ -28,6 +28,7 @@
             <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">{{ __('messages.tableau_de_bord') }}</a>
             <a href="#">{{ __('messages.dossiers') }}</a>
             <a href="#">{{ __('messages.actes') }}</a>
+            <a href="{{ route('document-requests.index') }}" class="{{ request()->routeIs('document-requests.*') ? 'active' : '' }}">{{ __('document_requests.heading') }}</a>
             <a href="#">{{ __('messages.clients') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.equipements') }}</a>
