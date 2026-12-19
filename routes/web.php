@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
@@ -31,6 +32,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::resource('modeles-actes', ActTemplateController::class)
+        ->parameters(['modeles-actes' => 'template'])
+        ->names('templates')->except(['show', 'destroy'])
+        ->middleware('role:notaire|secretaire');
 
     Route::resource('demandes-documents', DocumentRequestController::class)
         ->only(['index', 'create', 'store'])
