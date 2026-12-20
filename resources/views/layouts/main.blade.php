@@ -29,6 +29,7 @@
             <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">{{ __('messages.tableau_de_bord') }}</a>
             <a href="{{ route('dossiers.index') }}" class="{{ request()->routeIs('dossiers.*', 'participations.*') ? 'active' : '' }}">{{ __('messages.dossiers') }}</a>
             <a href="#">{{ __('messages.actes') }}</a>
+            <a href="{{ route('document-requests.index') }}" class="{{ request()->routeIs('document-requests.*') ? 'active' : '' }}">{{ __('document_requests.heading') }}</a>
             <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*') ? 'active' : '' }}">{{ __('messages.clients') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="{{ route('equipements.index') }}" class="{{ request()->is('equipements*') ? 'active' : '' }}">{{ __('messages.equipements') }}</a>
@@ -44,7 +45,7 @@
 
         @role('client')
             <a href="{{ route('espace-client.index') }}" class="{{ request()->routeIs('espace-client.*') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
-            <a href="#">{{ __('messages.documents') }}</a>
+            <a href="{{ route('document-versions.client-index') }}" class="{{ request()->routeIs('document-versions.*') ? 'active' : '' }}">{{ __('messages.documents') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
         @endrole
