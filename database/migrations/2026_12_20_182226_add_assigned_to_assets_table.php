@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('assets', 'assigned_to_id')) {
+            return;
+        }
+
         Schema::table('assets', function (Blueprint $table) {
-                $table->foreignId('assigned_to_id')->nullable()->after('assignment')->constrained('users')->nullOnDelete();
+            $table->foreignId('assigned_to_id')->nullable()->after('assignment')->constrained('users')->nullOnDelete();
         });
     }
 
@@ -21,8 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('assets', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('assigned_to_id');
-        });
+        // The assets creation migration already defines this column. Preserve it and its assignments.
     }
 };
