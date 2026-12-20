@@ -1,6 +1,9 @@
 <?php
 
-use App\Http\Controllers\ClientController;
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\ConsumableController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\InterventionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\EspaceClientController;
@@ -27,6 +30,37 @@ Route::middleware('auth')->group(function () {
 
     // chacun ajoute ses routes ici, par exemple :
     // Route::resource('dossiers', DossierController::class);
+        // ===== MODULE ÉQUIPEMENTS =====
+    Route::resource('equipements', AssetController::class)
+        ->parameters(['equipements' => 'equipement'])
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
+
+    Route::post('equipements/{equipement}/move', [AssetController::class, 'move'])
+        ->name('assets.move');
+
+    // Incidents
+    Route::post('incidents', [IncidentController::class, 'store'])
+        ->name('incidents.store');
+    Route::post('incidents/{incident}/decide', [IncidentController::class, 'decide'])
+        ->middleware('role:notaire')
+        ->name('incidents.decide');
+    Route::get('incidents/{incident}/photo', [IncidentController::class, 'photo'])
+        ->name('incidents.photo');
+
+    // Interventions
+    Route::patch('interventions/{intervention}', [InterventionController::class, 'update'])
+        ->name('interventions.update');
+    Route::post('interventions/{intervention}/close', [InterventionController::class, 'close'])
+        ->middleware('role:notaire')
+        ->name('interventions.close');
+
+    // Consommables
+    Route::post('consommables', [ConsumableController::class, 'store'])
+        ->name('consommables.store');
+    Route::patch('consommables/{consommable}', [ConsumableController::class, 'update'])
+        ->name('consommables.update');
+    Route::post('consommables/{consommable}/movement', [ConsumableController::class, 'movement'])
+        ->name('consommables.movement');
 });
 
 Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
