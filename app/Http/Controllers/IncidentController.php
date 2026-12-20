@@ -40,7 +40,7 @@ class IncidentController extends Controller
         // F18 : le bien devient indisponible
         $asset->update(['state' => 'en_panne']);
 
-        return back()->with('ok', __('messages.incident_declare'));
+        return back()->with('ok', __('messages.incident_declare_ok'));
     }
 
     public function decide(Request $request, Incident $incident)
