@@ -45,6 +45,8 @@ Route::middleware('auth')->group(function () {
                 ->middleware('role:client')->name('store');
             Route::get('/{version}/telechargement', [DocumentVersionController::class, 'download'])
                 ->whereNumber('version')->middleware('role:client|notaire|secretaire')->name('download');
+            Route::get('/{version}/apercu', [DocumentVersionController::class, 'preview'])
+                ->whereNumber('version')->middleware('role:notaire|secretaire')->name('preview');
             Route::patch('/{version}', [DocumentVersionController::class, 'review'])
                 ->whereNumber('version')->middleware('role:notaire|secretaire')->name('review');
         });

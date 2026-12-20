@@ -33,10 +33,11 @@ class DocumentVersionController extends Controller
         $versions = $documentRequest->versions()->orderByDesc('number')->paginate(15);
         $current = $documentRequest->versions()->orderByDesc('number')->first();
         $canUpload = $request->user()->hasRole('client') && $documentRequest->allowsUpload();
-        $canReview = $request->user()->hasAnyRole(['notaire', 'secretaire'])
-            && $documentRequest->status === DocumentRequest::SUBMITTED;
+        $isStaff = $request->user()->hasAnyRole(['notaire', 'secretaire']);
+        $canReview = $isStaff && $documentRequest->status === DocumentRequest::SUBMITTED;
+        $canPreview = $isStaff && $current?->previewMimeType() !== null;
 
-        return view('document-requests.versions', compact('documentRequest', 'versions', 'current', 'canUpload', 'canReview'));
+        return view('document-requests.versions', compact('documentRequest', 'versions', 'current', 'canUpload', 'canReview', 'canPreview'));
     }
 
     public function store(Request $request, DocumentRequest $documentRequest)
@@ -137,6 +138,20 @@ class DocumentVersionController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    public function preview(DocumentRequest $documentRequest, int $version)
+    {
+        $file = $documentRequest->versions()->findOrFail($version);
+        $mimeType = $file->previewMimeType();
+        $disk = Storage::disk('local');
+        abort_unless($mimeType !== null && $disk->exists($file->path), 404);
+
+        return $disk->response($file->path, null, [
+            'Content-Type' => $mimeType,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
     }
 
     private function authorizeView(Request $request, DocumentRequest $documentRequest): void

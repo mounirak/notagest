@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'image_preview' => 'Aperçu de l’image',
     'heading' => 'Mes documents',
     'unavailable' => 'Le dépôt sera disponible après installation des comptes clients et des versions.',
     'file' => 'Fichier à déposer',

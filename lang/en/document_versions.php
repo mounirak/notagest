@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'image_preview' => 'Image preview',
     'heading' => 'My documents',
     'unavailable' => 'Uploads will be available after client accounts and document versions are installed.',
     'file' => 'File to upload',

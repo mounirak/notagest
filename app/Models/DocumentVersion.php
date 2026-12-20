@@ -15,4 +15,13 @@ class DocumentVersion extends Model
     {
         return ['reviewed_at' => 'datetime'];
     }
+
+    public function previewMimeType(): ?string
+    {
+        return match (pathinfo($this->path, PATHINFO_EXTENSION)) {
+            'jpg' => 'image/jpeg',
+            'png' => 'image/png',
+            default => null,
+        };
+    }
 }

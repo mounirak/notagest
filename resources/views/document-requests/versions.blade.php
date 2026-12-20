@@ -32,6 +32,15 @@
         </form>
     @endif
 
+    @if($canPreview)
+        <figure class="card p-3 mb-3">
+            <figcaption class="form-label">{{ __('document_versions.image_preview') }}</figcaption>
+            <img src="{{ route('document-versions.preview', [$documentRequest, $current->id]) }}"
+                 alt="{{ $current->original_name }}" class="align-self-start img-fluid rounded border"
+                 style="max-height: 65vh; object-fit: contain;">
+        </figure>
+    @endif
+
     @if($canReview && $current)
         <form class="card p-3 mb-4" method="POST" action="{{ route('document-versions.review', [$documentRequest, $current->id]) }}">
             @csrf

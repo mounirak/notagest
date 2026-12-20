@@ -112,6 +112,7 @@ class DocumentRequestTest extends TestCase
 
         $this->actingAs($staff);
         $this->get($firstDownload)->assertDownload();
+        $this->get(route('document-versions.preview', [$item, $first->id]))->assertNotFound();
         $this->from($url)->patch($firstReview, ['decision' => 'rejected'])->assertSessionHasErrors('reason');
         $this->patch($firstReview, ['decision' => 'rejected', 'reason' => 'Image illisible'])->assertRedirect();
         $this->assertDatabaseHas('document_versions', [
@@ -121,12 +122,20 @@ class DocumentRequestTest extends TestCase
 
         $this->actingAs($owner);
         $this->get($url)->assertOk()->assertSee('Image illisible');
-        $this->post($url, ['document' => $pdf()])->assertRedirect();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=');
+        $this->post($url, ['document' => UploadedFile::fake()->createWithContent('piece.png', $png)])->assertRedirect();
         $second = $item->versions()->where('number', 2)->sole();
+        $preview = route('document-versions.preview', [$item, $second->id]);
+        $this->get($preview)->assertForbidden();
         $this->assertNotSame($first->path, $second->path);
         Storage::disk('local')->assertExists([$first->path, $second->path]);
 
         $this->actingAs($staff);
+        $this->get($url)->assertOk()->assertSee('src="'.$preview.'"', false);
+        $response = $this->get($preview)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+        $this->assertSame($png, $response->streamedContent());
+        $this->get(route('document-versions.preview', [$otherItem, $second->id]))->assertNotFound();
         $this->from($url)->patch($firstReview, ['decision' => 'accepted'])->assertSessionHasErrors('decision');
         $this->patch(route('document-versions.review', [$item, $second->id]), ['decision' => 'accepted'])
             ->assertRedirect();
