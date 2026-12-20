@@ -10,17 +10,17 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->string('locale', 2)->default('fr');      // F12 : langue mémorisée
-        $table->boolean('is_active')->default(true);     // F01 / NF02 : désactivation
-    });
-}
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('locale', 2)->default('fr');      // F12 : langue mémorisée
+            $table->boolean('is_active')->default(true);     // F01 / NF02 : désactivation
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->dropColumn(['locale', 'is_active']);
-    });
-}
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn(['locale', 'is_active']);
+        });
+    }
 };

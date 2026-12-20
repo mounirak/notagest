@@ -17,6 +17,10 @@ class DashboardController extends Controller
             return view('dashboard.secretaire');
         }
 
-        return view('dashboard.client');
+        if ($user->hasRole('client')) {
+            return redirect()->route('espace-client.index');
+        }
+
+        abort(403);
     }
 }

@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DossierController;
+use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,5 +28,21 @@ Route::middleware('auth')->group(function () {
     // chacun ajoute ses routes ici, par exemple :
     // Route::resource('dossiers', DossierController::class);
 });
+
+Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
+    Route::patch('clients/{client}/deactivate', [ClientController::class, 'deactivate'])->name('clients.deactivate');
+    Route::resource('clients', ClientController::class);
+    Route::resource('dossiers', DossierController::class);
+    Route::post('dossiers/{dossier}/participations', [ParticipationController::class, 'store'])->name('participations.store');
+    Route::put('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'update'])->name('participations.update');
+    Route::delete('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'destroy'])->name('participations.destroy');
+});
+
+Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::get('/espace-client', [EspaceClientController::class, 'index'])->name('espace-client.index');
+    Route::get('/espace-client/dossiers/{dossier}', [EspaceClientController::class, 'show'])->name('espace-client.show');
+});
+
+Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
 
 require __DIR__.'/auth.php';

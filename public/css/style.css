@@ -75,3 +75,11 @@ body {
     font-size: 30px;
     font-weight: bold;
 }
+
+.ng-shared-main { min-width: 0; }
+@media (max-width: 767.98px) {
+    .ng-shared-shell { flex-direction: column; }
+    .ng-shared-shell .sidebar { width: 100%; min-height: auto; }
+    .ng-shared-main > main { padding: 1rem !important; }
+    .ng-shared-main > div { flex-wrap: wrap; gap: .75rem; }
+}
