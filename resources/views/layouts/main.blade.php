@@ -30,7 +30,7 @@
             <a href="#">{{ __('messages.actes') }}</a>
             <a href="#">{{ __('messages.clients') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
-            <a href="#">{{ __('messages.equipements') }}</a>
+            <a href="{{ route('equipements.index') }}" class="{{ request()->is('equipements*') ? 'active' : '' }}">{{ __('messages.equipements') }}</a>
         @endrole
 
         @role('notaire')
