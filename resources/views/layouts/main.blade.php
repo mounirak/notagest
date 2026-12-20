@@ -13,9 +13,10 @@
     @endif
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    @stack('styles')
 </head>
 <body>
-<div class="d-flex">
+<div class="d-flex ng-shared-shell">
 
     {{-- ========== MENU LATÉRAL ========== --}}
     <nav class="sidebar p-3">
@@ -26,9 +27,9 @@
 
         @role('notaire|secretaire')
             <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">{{ __('messages.tableau_de_bord') }}</a>
-            <a href="#">{{ __('messages.dossiers') }}</a>
+            <a href="{{ route('dossiers.index') }}" class="{{ request()->routeIs('dossiers.*', 'participations.*') ? 'active' : '' }}">{{ __('messages.dossiers') }}</a>
             <a href="#">{{ __('messages.actes') }}</a>
-            <a href="#">{{ __('messages.clients') }}</a>
+            <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*') ? 'active' : '' }}">{{ __('messages.clients') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="{{ route('equipements.index') }}" class="{{ request()->is('equipements*') ? 'active' : '' }}">{{ __('messages.equipements') }}</a>
         @endrole
@@ -42,7 +43,7 @@
         @endrole
 
         @role('client')
-            <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
+            <a href="{{ route('espace-client.index') }}" class="{{ request()->routeIs('espace-client.*') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
             <a href="#">{{ __('messages.documents') }}</a>
             <a href="#">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
@@ -50,7 +51,7 @@
     </nav>
 
     {{-- ========== CONTENU ========== --}}
-    <div class="flex-grow-1">
+    <div class="flex-grow-1 ng-shared-main">
 
         {{-- barre du haut --}}
         <div class="bg-white border-bottom px-4 py-2 d-flex justify-content-between align-items-center">
@@ -78,6 +79,8 @@
 
         {{-- contenu de chaque page --}}
         <main class="p-4">
+            @if (session('success')) <div class="ng-alert ng-alert-success" role="status">{{ session('success') }}</div> @endif
+            @if ($errors->any()) <div class="ng-alert ng-alert-error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
             @yield('content')
         </main>
     </div>
