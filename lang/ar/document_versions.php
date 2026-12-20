@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'open_preview' => 'معاينة',
+    'close_preview' => 'إغلاق',
     'image_preview' => 'معاينة الصورة',
     'heading' => 'وثائقي',
     'unavailable' => 'سيصبح الإيداع متاحًا بعد تثبيت حسابات العملاء وإصدارات الوثائق.',

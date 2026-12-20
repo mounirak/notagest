@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'open_preview' => 'Preview',
+    'close_preview' => 'Close',
     'image_preview' => 'Image preview',
     'heading' => 'My documents',
     'unavailable' => 'Uploads will be available after client accounts and document versions are installed.',

@@ -33,12 +33,34 @@
     @endif
 
     @if($canPreview)
-        <figure class="card p-3 mb-3">
-            <figcaption class="form-label">{{ __('document_versions.image_preview') }}</figcaption>
-            <img src="{{ route('document-versions.preview', [$documentRequest, $current->id]) }}"
-                 alt="{{ $current->original_name }}" class="align-self-start img-fluid rounded border"
-                 style="max-height: 65vh; object-fit: contain;">
-        </figure>
+        <button type="button" class="btn btn-outline-secondary mb-3" id="open-image-preview"
+                aria-haspopup="dialog" aria-controls="image-preview"
+                data-preview-url="{{ route('document-versions.preview', [$documentRequest, $current->id]) }}">
+            {{ __('document_versions.open_preview') }}
+        </button>
+        <dialog id="image-preview" class="rounded border p-3"
+                aria-labelledby="image-preview-title" style="max-width: calc(100vw - 2rem);">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0" id="image-preview-title">{{ __('document_versions.image_preview') }}</h2>
+                <form method="dialog">
+                    <button class="btn btn-sm btn-outline-secondary" autofocus>{{ __('document_versions.close_preview') }}</button>
+                </form>
+            </div>
+            <img id="image-preview-file" alt="{{ $current->original_name }}" class="d-block img-fluid rounded border mx-auto"
+                 style="max-height: 70vh; object-fit: contain;">
+        </dialog>
+        <script>
+            const previewButton = document.getElementById('open-image-preview');
+            const previewDialog = document.getElementById('image-preview');
+            const previewImage = document.getElementById('image-preview-file');
+
+            previewButton.addEventListener('click', () => {
+                previewDialog.showModal();
+                if (!previewImage.hasAttribute('src')) {
+                    previewImage.src = previewButton.dataset.previewUrl;
+                }
+            });
+        </script>
     @endif
 
     @if($canReview && $current)

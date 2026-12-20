@@ -131,7 +131,10 @@ class DocumentRequestTest extends TestCase
         Storage::disk('local')->assertExists([$first->path, $second->path]);
 
         $this->actingAs($staff);
-        $this->get($url)->assertOk()->assertSee('src="'.$preview.'"', false);
+        $this->get($url)->assertOk()
+            ->assertSee('data-preview-url="'.$preview.'"', false)
+            ->assertSee('<dialog id="image-preview"', false)
+            ->assertDontSee('src="'.$preview.'"', false);
         $response = $this->get($preview)->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
         $this->assertSame($png, $response->streamedContent());

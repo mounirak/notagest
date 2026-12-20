@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'open_preview' => 'Aperçu',
+    'close_preview' => 'Fermer',
     'image_preview' => 'Aperçu de l’image',
     'heading' => 'Mes documents',
     'unavailable' => 'Le dépôt sera disponible après installation des comptes clients et des versions.',
