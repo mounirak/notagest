@@ -1,0 +1,9 @@
+NotaGest — Layout + langues (FR/EN/AR) + compte désactivé
+
+1. Dans le projet : git checkout -b feature/layout-langues
+2. Copier le contenu de ce dossier dans C:\xampp\htdocs\notagest
+   (accepter de remplacer routes/web.php, bootstrap/app.php, resources/views/auth/login.blade.php)
+3. Désactiver l'inscription publique : dans routes/auth.php, mettre en commentaire
+   les 2 lignes qui contiennent 'register'
+4. php artisan optimize:clear
+5. php artisan serve  →  http://127.0.0.1:8000

@@ -19,12 +19,14 @@ class EspaceClientTest extends TestCase
         Role::findOrCreate('client');
         $user->assignRole('client');
         $client = Client::create(['user_id' => $user->id, 'type' => 'physique', 'nom' => 'Client', 'prenom' => 'Test', 'is_active' => $clientActive]);
+
         return [$user, $client];
     }
 
     private function dossier(string $reference): Dossier
     {
         $notaire = User::factory()->create(['is_active' => true]);
+
         return Dossier::create(['reference' => $reference, 'type' => 'vente', 'objet' => 'Vente test', 'statut' => 'ouvert', 'ouvert_le' => '2026-01-02', 'notaire_id' => $notaire->id]);
     }
 
@@ -64,8 +66,10 @@ class EspaceClientTest extends TestCase
         $this->actingAs($user)->get('/espace-client/dossiers/'.$dossier->id)->assertForbidden();
         $client->update(['is_active' => true]);
         $user->update(['is_active' => false]);
-        $this->actingAs($user)->get('/espace-client')->assertForbidden();
-        $this->actingAs($user)->get('/espace-client/dossiers/'.$dossier->id)->assertForbidden();
+        $this->actingAs($user)->get('/espace-client')->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->actingAs($user)->get('/espace-client/dossiers/'.$dossier->id)->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_user_without_client_profile_is_forbidden(): void
@@ -76,6 +80,7 @@ class EspaceClientTest extends TestCase
         $this->actingAs($user)->get('/espace-client')->assertForbidden();
         $this->actingAs($user)->get('/espace-client/dossiers/1')->assertForbidden();
     }
+
     public function test_client_with_no_cases_gets_an_empty_list_and_multiple_cases_keep_their_own_roles(): void
     {
         [$user, $client] = $this->clientUser();

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
+use App\Models\Dossier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -16,6 +18,7 @@ class NotaGestModulesTest extends TestCase
         Role::findOrCreate('secretaire');
         $user = User::factory()->create(['is_active' => true]);
         $user->assignRole('secretaire');
+
         return $user;
     }
 
@@ -37,13 +40,13 @@ class NotaGestModulesTest extends TestCase
         $notaire = User::factory()->create();
         Role::findOrCreate('notaire');
         $notaire->assignRole('notaire');
-        $a = \App\Models\Client::create(['type'=>'physique','nom'=>'A','prenom'=>'A','cin'=>'A']);
-        $b = \App\Models\Client::create(['type'=>'physique','nom'=>'B','prenom'=>'B','cin'=>'B']);
-        $data = ['type'=>'vente','objet'=>'Vente','ouvert_le'=>'2026-01-01','notaire_id'=>$notaire->id];
+        $a = Client::create(['type' => 'physique', 'nom' => 'A', 'prenom' => 'A', 'cin' => 'A']);
+        $b = Client::create(['type' => 'physique', 'nom' => 'B', 'prenom' => 'B', 'cin' => 'B']);
+        $data = ['type' => 'vente', 'objet' => 'Vente', 'ouvert_le' => '2026-01-01', 'notaire_id' => $notaire->id];
         $this->post(route('dossiers.store'), $data)->assertSessionHasErrors('participations');
-        $data['participations'] = [['client_id'=>$a->id,'qualite'=>'vendeur','montant_du'=>0], ['client_id'=>$b->id,'qualite'=>'acquÃƒÆ’Ã‚Â©reur','montant_du'=>0]];
+        $data['participations'] = [['client_id' => $a->id, 'qualite' => 'vendeur', 'montant_du' => 0], ['client_id' => $b->id, 'qualite' => 'acquereur', 'montant_du' => 0]];
         $this->post(route('dossiers.store'), $data)->assertRedirect();
-        $data['participations'] = [['client_id'=>$a->id,'qualite'=>'acquÃƒÆ’Ã‚Â©reur','montant_du'=>0]];
+        $data['participations'] = [['client_id' => $a->id, 'qualite' => 'acquereur', 'montant_du' => 0]];
         $this->post(route('dossiers.store'), $data)->assertRedirect();
         $this->assertDatabaseCount('dossiers', 2);
         $this->assertDatabaseCount('participations', 3);
@@ -56,9 +59,9 @@ class NotaGestModulesTest extends TestCase
         $user->assignRole('client');
         $this->actingAs($user)->get(route('clients.index'))->assertForbidden();
         $staff = $this->staff();
-        $client = \App\Models\Client::create(['type'=>'physique','nom'=>'A','prenom'=>'B','cin'=>'C']);
+        $client = Client::create(['type' => 'physique', 'nom' => 'A', 'prenom' => 'B', 'cin' => 'C']);
         $this->actingAs($staff)->patch(route('clients.deactivate', $client))->assertRedirect();
-        $this->assertDatabaseHas('clients', ['id'=>$client->id, 'is_active'=>false]);
+        $this->assertDatabaseHas('clients', ['id' => $client->id, 'is_active' => false]);
     }
 
     public function test_participations_cannot_be_duplicated_or_removed_if_last(): void
@@ -67,14 +70,14 @@ class NotaGestModulesTest extends TestCase
         Role::findOrCreate('notaire');
         $notaire = User::factory()->create();
         $notaire->assignRole('notaire');
-        $client = \App\Models\Client::create(['type'=>'physique','nom'=>'A','prenom'=>'B','cin'=>'X']);
-        $dossier = \App\Models\Dossier::create(['reference'=>'DOS-TEST','type'=>'vente','objet'=>'Vente','statut'=>'ouvert','ouvert_le'=>'2026-01-01','notaire_id'=>$notaire->id]);
-        $part = $dossier->participations()->create(['client_id'=>$client->id,'qualite'=>'vendeur','montant_du'=>100]);
-        $this->post(route('participations.store',$dossier), ['client_id'=>$client->id,'qualite'=>'autre','montant_du'=>0])->assertSessionHasErrors('client_id');
-        $this->delete(route('participations.destroy',[$dossier,$part]))->assertSessionHasErrors();
-        $this->delete(route('clients.destroy',$client))->assertSessionHasErrors();
-        $this->assertDatabaseHas('participations',['id'=>$part->id]);
-        $this->assertDatabaseHas('clients',['id'=>$client->id]);
+        $client = Client::create(['type' => 'physique', 'nom' => 'A', 'prenom' => 'B', 'cin' => 'X']);
+        $dossier = Dossier::create(['reference' => 'DOS-TEST', 'type' => 'vente', 'objet' => 'Vente', 'statut' => 'ouvert', 'ouvert_le' => '2026-01-01', 'notaire_id' => $notaire->id]);
+        $part = $dossier->participations()->create(['client_id' => $client->id, 'qualite' => 'vendeur', 'montant_du' => 100]);
+        $this->post(route('participations.store', $dossier), ['client_id' => $client->id, 'qualite' => 'autre', 'montant_du' => 0])->assertSessionHasErrors('client_id');
+        $this->delete(route('participations.destroy', [$dossier, $part]))->assertSessionHasErrors();
+        $this->delete(route('clients.destroy', $client))->assertSessionHasErrors();
+        $this->assertDatabaseHas('participations', ['id' => $part->id]);
+        $this->assertDatabaseHas('clients', ['id' => $client->id]);
     }
 
     public function test_signing_and_archiving_cannot_be_forced(): void
@@ -83,12 +86,12 @@ class NotaGestModulesTest extends TestCase
         Role::findOrCreate('notaire');
         $notaire = User::factory()->create();
         $notaire->assignRole('notaire');
-        $dossier = \App\Models\Dossier::create(['reference'=>'DOS-TEST','type'=>'vente','objet'=>'Vente','statut'=>'ouvert','ouvert_le'=>'2026-01-01','notaire_id'=>$notaire->id]);
-        $data = ['type'=>'vente','objet'=>'Vente','ouvert_le'=>'2026-01-01','notaire_id'=>$notaire->id];
-        foreach (['signe','archive'] as $status) {
-            $this->put(route('dossiers.update',$dossier), $data + ['statut'=>$status])->assertSessionHasErrors('statut');
+        $dossier = Dossier::create(['reference' => 'DOS-TEST', 'type' => 'vente', 'objet' => 'Vente', 'statut' => 'ouvert', 'ouvert_le' => '2026-01-01', 'notaire_id' => $notaire->id]);
+        $data = ['type' => 'vente', 'objet' => 'Vente', 'ouvert_le' => '2026-01-01', 'notaire_id' => $notaire->id];
+        foreach (['signe', 'archive'] as $status) {
+            $this->put(route('dossiers.update', $dossier), $data + ['statut' => $status])->assertSessionHasErrors('statut');
         }
-        $this->assertDatabaseHas('dossiers',['id'=>$dossier->id,'statut'=>'ouvert']);
+        $this->assertDatabaseHas('dossiers', ['id' => $dossier->id, 'statut' => 'ouvert']);
     }
 
     public function test_staff_can_render_all_module_pages_in_each_language(): void
@@ -97,9 +100,9 @@ class NotaGestModulesTest extends TestCase
         Role::findOrCreate('notaire');
         $notaire = User::factory()->create(['is_active' => true]);
         $notaire->assignRole('notaire');
-        $client = \App\Models\Client::create(['type'=>'physique','nom'=>'Test','prenom'=>'Client','cin'=>'UI123']);
-        $dossier = \App\Models\Dossier::create(['reference'=>'DOS-UI','type'=>'vente','objet'=>'Vente','statut'=>'ouvert','ouvert_le'=>'2026-01-01','notaire_id'=>$notaire->id]);
-        $dossier->participations()->create(['client_id'=>$client->id,'qualite'=>'vendeur','montant_du'=>0]);
+        $client = Client::create(['type' => 'physique', 'nom' => 'Test', 'prenom' => 'Client', 'cin' => 'UI123']);
+        $dossier = Dossier::create(['reference' => 'DOS-UI', 'type' => 'vente', 'objet' => 'Vente', 'statut' => 'ouvert', 'ouvert_le' => '2026-01-01', 'notaire_id' => $notaire->id]);
+        $dossier->participations()->create(['client_id' => $client->id, 'qualite' => 'vendeur', 'montant_du' => 0]);
         foreach (['fr', 'en', 'ar'] as $locale) {
             $staff->update(['locale' => $locale]);
             foreach ([route('clients.index'), route('clients.create'), route('clients.show', $client), route('clients.edit', $client), route('dossiers.index'), route('dossiers.create'), route('dossiers.show', $dossier), route('dossiers.edit', $dossier)] as $url) {
@@ -108,7 +111,9 @@ class NotaGestModulesTest extends TestCase
                     $response->assertSee('dir="rtl"', false);
                     $response->assertSee(str_contains($url, '/clients') ? 'العملاء' : 'الملفات');
                 }
-                if ($locale === 'fr' && $url === route('clients.index')) $response->assertSee('État');
+                if ($locale === 'fr' && $url === route('clients.index')) {
+                    $response->assertSee('État');
+                }
             }
         }
     }
