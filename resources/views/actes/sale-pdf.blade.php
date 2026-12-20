@@ -1,0 +1,118 @@
+@php
+    $label = fn (string $key) => __('sale_deeds.'.$key, [], $pdfLocale);
+    $rtl = $pdfLocale === 'ar';
+    $notice = match ($acte->status) {
+        \App\Models\Acte::DRAFT => 'draft_notice',
+        \App\Models\Acte::VALIDATED => 'validated_notice',
+        \App\Models\Acte::SIGNED => 'signed_notice',
+    };
+@endphp
+<!DOCTYPE html>
+<html lang="{{ $pdfLocale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ $label('title') }}</title>
+    <style>
+        @page { margin: 17mm 22mm 18mm; }
+        body {
+            font-family: "DejaVu Sans", sans-serif;
+            color: #242328;
+            font-size: 10pt;
+            line-height: 1.4;
+            text-align: {{ $rtl ? 'right' : 'left' }};
+        }
+        .brand { border-bottom: 2px solid #792530; color: #792530; padding-bottom: 3mm; font-size: 12pt; font-weight: bold; }
+        h1 { margin: 5mm 0 1mm; color: #471e24; font-size: 25pt; line-height: 1.2; text-align: center; }
+        .subtitle { text-align: center; color: #555158; margin: 0 0 4mm; }
+        .meta { border-collapse: collapse; width: 100%; margin-bottom: 4mm; }
+        .meta td { padding: 1.5mm 3mm; border-bottom: 1px solid #ded5d5; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
+        .meta .label { width: 37%; color: #61555a; }
+        .value { font-weight: bold; overflow-wrap: break-word; }
+        .code { direction: ltr; unicode-bidi: embed; }
+        h2 {
+            margin: 4mm 0 1.5mm;
+            padding-bottom: 1mm;
+            color: #792530;
+            font-size: 12pt;
+            border-bottom: 1px solid #ded5d5;
+            page-break-after: avoid;
+        }
+        .party { padding: 0 0 1mm; page-break-inside: avoid; overflow-wrap: break-word; }
+        .party p { margin: 0; }
+        .details { color: #61555a; }
+        .body { overflow-wrap: break-word; }
+        .signatures { page-break-inside: avoid; }
+        .signatures table { width: 100%; border-collapse: collapse; }
+        .signatures td { width: 48%; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
+        .sign-line { border-bottom: 1px solid #b6a4a8; height: 11mm; margin-bottom: 2mm; }
+    </style>
+</head>
+<body>
+    <div class="brand">NotaGest</div>
+    <h1>{{ $pdfText($label('title')) }}</h1>
+    <p class="subtitle">{{ $pdfText($acte->title) }}</p>
+
+    <table class="meta">
+        @foreach([
+            'case_ref' => $sale['reference'],
+            'notary' => $sale['notary'],
+            'status' => $label($notice),
+        ] + ($acte->signed_on ? ['signed_on' => $acte->signed_on->format('d/m/Y')] : []) as $key => $value)
+            <tr>
+                @if($rtl)
+                    <td class="value">{{ $pdfText($value, 45) }}</td>
+                    <td class="label">{{ $pdfText($label($key), 32) }}</td>
+                @else
+                    <td class="label">{{ $pdfText($label($key), 32) }}</td>
+                    <td class="value">{{ $pdfText($value, 45) }}</td>
+                @endif
+            </tr>
+        @endforeach
+    </table>
+
+    @foreach(['sellers', 'buyers', 'other_parties'] as $group)
+        @if($sale[$group])
+            <h2>{{ $pdfText($label($group)) }}</h2>
+            @foreach($sale[$group] as $party)
+                <div class="party">
+                    <p><strong>{{ $pdfText($party['name']) }}</strong>@if($group === 'other_parties') · {{ $pdfText($party['role']) }}@endif</p>
+                    @if($party['identifier'])
+                        <p class="details"><span class="code">{{ $party['id_label'] }} {{ $party['identifier'] }}</span></p>
+                    @endif
+                    @foreach(['address', 'representative'] as $field)
+                        @if($party[$field])
+                            <p class="details">
+                                @if($rtl)
+                                    {{ $pdfText($party[$field]) }} &nbsp;·&nbsp; {{ $pdfText($label($field)) }}
+                                @else
+                                    {{ $pdfText($label($field)) }} &nbsp;·&nbsp; {{ $pdfText($party[$field]) }}
+                                @endif
+                            </p>
+                        @endif
+                    @endforeach
+                </div>
+            @endforeach
+        @endif
+    @endforeach
+
+    <h2>{{ $pdfText($label('subject')) }}</h2>
+    <div class="body">{{ $pdfText($sale['subject']) }}</div>
+
+    <h2>{{ $pdfText($label('terms')) }}</h2>
+    <div class="body">{{ $pdfText($acte->body) }}</div>
+
+    @unless($acte->signed_on)
+        <div class="signatures">
+            <h2>{{ $pdfText($label('signatures')) }}</h2>
+            <table><tr>
+                @foreach($rtl ? ['buyer_signatures', 'seller_signatures'] : ['seller_signatures', 'buyer_signatures'] as $role)
+                    <td>
+                        <div class="sign-line"></div>
+                        {{ $pdfText($label($role), 31) }}
+                    </td>
+                @endforeach
+            </tr></table>
+        </div>
+    @endunless
+</body>
+</html>

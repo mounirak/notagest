@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'new' => 'Nouvel acte de vente',
+    'form_help' => 'Choisissez un dossier de vente avec un vendeur et un acheteur. Saisissez les conditions convenues, dont le prix s’il y a lieu.',
+    'refresh' => 'Mettre à jour les parties et les informations depuis le dossier',
+    'preview' => 'Aperçu PDF de l’acte de vente',
+    'sale_case_required' => 'Choisissez un dossier de type Vente.',
+    'parties_required' => 'Le dossier doit contenir au moins un vendeur et un acheteur. Vérifiez la qualité de chaque partie.',
+    'title' => 'Acte de vente',
+    'case_ref' => 'Référence du dossier',
+    'notary' => 'Notaire responsable',
+    'status' => 'Statut de l’acte',
+    'subject' => 'Objet de la vente',
+    'terms' => 'Conditions de la vente',
+    'sellers' => 'Vendeur(s)',
+    'buyers' => 'Acheteur(s)',
+    'other_parties' => 'Autres parties',
+    'address' => 'Adresse',
+    'representative' => 'Représentant',
+    'signatures' => 'Signatures des parties',
+    'seller_signatures' => 'Signature(s) vendeur(s)',
+    'buyer_signatures' => 'Signature(s) acheteur(s)',
+    'signed_on' => 'Date de signature physique',
+    'draft_notice' => 'Brouillon',
+    'validated_notice' => 'Validé - en attente de signature',
+    'signed_notice' => 'Signature physique enregistrée',
+];

@@ -15,6 +15,7 @@ use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SaleDeedPdfController;
 use App\Http\Middleware\EnsureDocumentRequestsReady;
 use App\Http\Middleware\EnsureDocumentVersionsReady;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:notaire|secretaire');
 
     Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::get('actes/{acte}/pdf/{locale}', SaleDeedPdfController::class)
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
         Route::resource('actes', ActeController::class)->except('destroy');
     });
 

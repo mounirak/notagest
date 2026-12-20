@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'new' => 'New sale deed',
+    'form_help' => 'Choose a sale case file with a seller and a buyer. Enter the agreed terms, including the price if applicable.',
+    'refresh' => 'Refresh party and case details from the case file',
+    'preview' => 'Sale deed PDF preview',
+    'sale_case_required' => 'Choose a case file of type Sale.',
+    'parties_required' => 'The case file must contain at least one seller and one buyer. Check the role of each party.',
+    'title' => 'Sale deed',
+    'case_ref' => 'Case file reference',
+    'notary' => 'Responsible notary',
+    'status' => 'Deed status',
+    'subject' => 'Subject of the sale',
+    'terms' => 'Terms of the sale',
+    'sellers' => 'Seller(s)',
+    'buyers' => 'Buyer(s)',
+    'other_parties' => 'Other parties',
+    'address' => 'Address',
+    'representative' => 'Representative',
+    'signatures' => 'Signatures of the parties',
+    'seller_signatures' => 'Seller signature(s)',
+    'buyer_signatures' => 'Buyer signature(s)',
+    'signed_on' => 'Physical signature date',
+    'draft_notice' => 'Draft',
+    'validated_notice' => 'Validated - awaiting signature',
+    'signed_notice' => 'Physical signature recorded',
+];

@@ -2,11 +2,14 @@
 @section('title', __($acte->exists ? 'actes.edit' : 'actes.new'))
 @section('content')
     <a href="{{ $acte->exists ? route('actes.show', $acte) : route('actes.index') }}">{{ __('actes.back') }}</a>
-    <h1 class="h3 mt-3 mb-4">{{ __($acte->exists ? 'actes.edit' : 'actes.new') }}</h1>
+    <h1 class="h3 mt-3 mb-4">{{ __($acte->exists ? 'actes.edit' : ($saleMode ? 'sale_deeds.new' : 'actes.new')) }}</h1>
 
     @unless($acte->exists)
         @if($templates->isNotEmpty())
             <form method="GET" action="{{ route('actes.create') }}" class="card p-3 mb-3">
+                @if($saleMode)
+                    <input type="hidden" name="vente" value="1">
+                @endif
                 <label for="template_id" class="form-label">{{ __('actes.template') }}</label>
                 <div class="d-flex gap-2">
                     <select class="form-select" id="template_id" name="template_id">
@@ -34,6 +37,10 @@
                 <input type="hidden" name="revision" value="{{ old('revision', $acte->revision) }}">
             @else
                 <input type="hidden" name="template_id" value="{{ old('template_id', $template?->id) }}">
+                @if($saleMode)
+                    <input type="hidden" name="sale_mode" value="1">
+                    <p class="form-text">{{ __('sale_deeds.form_help') }}</p>
+                @endif
                 <label class="form-label" for="dossier_id">{{ __('actes.fields.dossier_id') }}</label>
                 <select class="form-select mb-3" id="dossier_id" name="dossier_id" required>
                     <option value="">{{ __('actes.choose_case') }}</option>
@@ -55,6 +62,12 @@
             </select>
             <label class="form-label mt-3" for="body">{{ __('actes.fields.body') }}</label>
             <textarea class="form-control" id="body" name="body" dir="auto" required rows="12" maxlength="15000">{{ old('body', $acte->body) }}</textarea>
+            @if($acte->sale_snapshot !== null)
+                <label class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="refresh_sale" value="1" @checked(old('refresh_sale'))>
+                    {{ __('sale_deeds.refresh') }}
+                </label>
+            @endif
             <div class="mt-4"><button class="btn btn-rouge">{{ __('actes.save') }}</button></div>
         </form>
     @endif

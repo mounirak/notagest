@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Acte;
+use App\Models\Client;
+use App\Models\Dossier;
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SaleDeedPdfTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_sale_pdf_uses_saved_parties_in_all_languages_and_stays_private(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $notary = User::role('notaire')->firstOrFail();
+        $secretary = User::role('secretaire')->firstOrFail();
+        $case = Dossier::create([
+            'reference' => 'VENTE-PDF-TEST',
+            'type' => 'vente',
+            'objet' => 'Vente de matériel fictif',
+            'ouvert_le' => today(),
+            'notaire_id' => $notary->id,
+        ]);
+        $seller = Client::create(['nom' => 'Vendeur fictif', 'type' => 'physique', 'cin' => 'TEST-001']);
+        $buyer = Client::create([
+            'type' => 'morale', 'raison_sociale' => 'شركة تجريبية', 'ice' => 'TEST-002',
+        ]);
+        $case->participations()->create(['client_id' => $seller->id, 'qualite' => 'Vendeur']);
+
+        $data = [
+            'dossier_id' => $case->id,
+            'sale_mode' => 1,
+            'title' => 'Acte de vente de démonstration',
+            'locale' => 'ar',
+            'body' => "ثمن البيع 1250 MAD\nشروط تجريبية فقط.",
+        ];
+
+        $this->actingAs($secretary)->get(route('actes.create', ['vente' => 1]))
+            ->assertOk()->assertSee('Nouvel acte de vente');
+        $this->post(route('actes.store'), $data)->assertSessionHasErrors('dossier_id');
+        $case->participations()->create(['client_id' => $buyer->id, 'qualite' => 'المشتري']);
+        $this->post(route('actes.store'), $data)->assertRedirect();
+        $acte = Acte::sole();
+        $this->assertSame('VENTE-PDF-TEST', $acte->sale_snapshot['reference']);
+        $this->assertSame('Vendeur fictif', $acte->sale_snapshot['sellers'][0]['name']);
+        $this->assertSame('شركة تجريبية', $acte->sale_snapshot['buyers'][0]['name']);
+        $this->get(route('actes.show', $acte))->assertOk()->assertSee('PDF');
+
+        $seller->update(['nom' => 'Vendeur mis à jour']);
+        $this->put(route('actes.update', $acte), $data + ['revision' => 1, 'refresh_sale' => 1])
+            ->assertRedirect(route('actes.show', $acte));
+        $this->assertSame('Vendeur mis à jour', $acte->fresh()->sale_snapshot['sellers'][0]['name']);
+
+        $this->actingAs($notary)->post(route('actes.validate', $acte), ['revision' => 2])
+            ->assertRedirect(route('actes.show', $acte));
+        $this->post(route('actes.sign', $acte), ['revision' => 3, 'signed_on' => today()->toDateString()])
+            ->assertRedirect(route('actes.show', $acte));
+        $seller->update(['nom' => 'Modification après signature']);
+        $case->update(['objet' => 'Objet changé']);
+        $this->assertSame('Vendeur mis à jour', $acte->fresh()->sale_snapshot['sellers'][0]['name']);
+        $this->assertSame('Vente de matériel fictif', $acte->fresh()->sale_snapshot['subject']);
+
+        foreach (['fr', 'en', 'ar'] as $locale) {
+            $response = $this->get(route('actes.pdf', [$acte, $locale]))
+                ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->assertStringStartsWith('%PDF-', $response->getContent());
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        }
+
+        $this->get(route('actes.pdf', [$acte, 'de']))->assertNotFound();
+        $this->actingAs(User::role('client')->firstOrFail())
+            ->get(route('actes.pdf', [$acte, 'fr']))->assertForbidden();
+    }
+}

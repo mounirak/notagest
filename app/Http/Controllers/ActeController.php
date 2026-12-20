@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Acte;
 use App\Models\ActTemplate;
 use App\Models\Dossier;
+use App\Services\SaleDeedSnapshot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -28,19 +29,23 @@ class ActeController extends Controller
         $template = isset($selection['template_id']) ? ActTemplate::findOrFail($selection['template_id']) : null;
         $acte = new Acte($template?->only(['title', 'locale', 'body']) ?? []);
         $templates = ActTemplate::orderBy('title')->get(['id', 'title', 'locale']);
-        $dossiers = Dossier::whereIn('statut', ['ouvert', 'en_cours'])->orderBy('reference')->get();
+        $saleMode = $request->boolean('vente');
+        $dossiers = Dossier::whereIn('statut', ['ouvert', 'en_cours'])
+            ->when($saleMode, fn ($query) => $query->where('type', 'vente'))
+            ->orderBy('reference')->get();
 
-        return view('actes.form', compact('acte', 'template', 'templates', 'dossiers'));
+        return view('actes.form', compact('acte', 'template', 'templates', 'dossiers', 'saleMode'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, SaleDeedSnapshot $sales)
     {
         $data = $this->content($request, [
             'dossier_id' => ['required', 'integer', 'exists:dossiers,id'],
             'template_id' => ['nullable', 'integer', 'exists:act_templates,id'],
+            'sale_mode' => ['sometimes', 'boolean'],
         ]);
 
-        $acte = DB::transaction(function () use ($data, $request) {
+        $acte = DB::transaction(function () use ($data, $request, $sales) {
             $dossier = Dossier::query()->lockForUpdate()->findOrFail($data['dossier_id']);
             Gate::authorize('update', $dossier);
 
@@ -48,6 +53,9 @@ class ActeController extends Controller
             $acte->dossier()->associate($dossier);
             $acte->act_template_id = $data['template_id'] ?? null;
             $acte->created_by = $request->user()->id;
+            if ($request->boolean('sale_mode')) {
+                $acte->sale_snapshot = $sales->capture($dossier);
+            }
             $acte->save();
 
             return $acte;
@@ -74,11 +82,17 @@ class ActeController extends Controller
         return view('actes.form', compact('acte'));
     }
 
-    public function update(Request $request, Acte $acte)
+    public function update(Request $request, Acte $acte, SaleDeedSnapshot $sales)
     {
-        $data = $this->content($request, ['revision' => ['required', 'integer']]);
-        $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked) use ($data) {
+        $data = $this->content($request, [
+            'revision' => ['required', 'integer'],
+            'refresh_sale' => ['sometimes', 'boolean'],
+        ]);
+        $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked, Dossier $dossier) use ($data, $request, $sales) {
             $locked->fill($data);
+            if ($locked->sale_snapshot !== null && $request->boolean('refresh_sale')) {
+                $locked->sale_snapshot = $sales->capture($dossier);
+            }
         });
 
         return $this->backToActe($acte);

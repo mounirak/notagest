@@ -15,7 +15,12 @@ class Acte extends Model
 
     protected function casts(): array
     {
-        return ['revision' => 'integer', 'validated_at' => 'datetime', 'signed_on' => 'date'];
+        return [
+            'revision' => 'integer',
+            'validated_at' => 'datetime',
+            'signed_on' => 'date',
+            'sale_snapshot' => 'array',
+        ];
     }
 
     public function dossier(): BelongsTo
