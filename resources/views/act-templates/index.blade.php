@@ -1,6 +1,7 @@
 @extends('layouts.main')
 @section('title', __('templates.list'))
 @section('content')
+    <a class="d-inline-block mb-3" href="{{ route('actes.index') }}">{{ __('actes.heading') }}</a>
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <h1 class="h3">{{ __('templates.list') }}</h1>
         <a class="btn btn-rouge" href="{{ route('templates.create') }}">{{ __('templates.new') }}</a>

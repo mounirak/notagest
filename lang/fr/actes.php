@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'heading' => 'Actes',
+    'new' => 'Nouveau brouillon',
+    'edit' => 'Modifier le brouillon',
+    'empty' => 'Aucun acte enregistré.',
+    'template' => 'Modèle d’acte',
+    'blank' => 'Partir d’un texte vide',
+    'load' => 'Charger le modèle',
+    'back' => 'Ouvrez un dossier pour créer un brouillon.',
+    'no_cases' => 'Choisir un dossier',
+    'choose_case' => 'Validé le',
+    'validated_at' => 'L’acte signé est verrouillé.',
+    'locked' => 'Valider le brouillon',
+    'validate' => 'Enregistrer la signature',
+    'sign' => 'Renvoyer en brouillon',
+    'reopen' => 'Enregistrer le brouillon',
+    'save' => 'Acte enregistré.',
+    'saved' => 'Cet acte a changé ou cette action n’est plus possible. Rouvrez l’acte pour voir son état actuel.',
+    'state_error' => 'Ce dossier contient des actes et ne peut pas être supprimé.',
+    'case_has_deeds' => 'Titre',
+    'fields' => [
+        'title' => 'Langue de l’acte',
+        'locale' => 'Texte de l’acte',
+        'body' => 'Dossier',
+        'dossier_id' => 'Date de signature physique',
+        'signed_on' => 'Brouillon',
+    ],
+    'statuses' => [
+        'draft' => 'Validé',
+        'validated' => 'Signé',
+        'signed' => 'undefined',
+    ],
+];

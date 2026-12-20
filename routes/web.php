@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\ActeController;
 use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InterventionController;
@@ -37,6 +39,16 @@ Route::middleware('auth')->group(function () {
         ->parameters(['modeles-actes' => 'template'])
         ->names('templates')->except(['show', 'destroy'])
         ->middleware('role:notaire|secretaire');
+
+    Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::resource('actes', ActeController::class)->except('destroy');
+    });
+
+    Route::prefix('actes/{acte}')->middleware('role:notaire')->name('actes.')->group(function () {
+        Route::post('/valider', [ActeController::class, 'validateDraft'])->name('validate');
+        Route::post('/rouvrir', [ActeController::class, 'reopen'])->name('reopen');
+        Route::post('/signer', [ActeController::class, 'sign'])->name('sign');
+    });
 
     Route::resource('demandes-documents', DocumentRequestController::class)
         ->only(['index', 'create', 'store'])

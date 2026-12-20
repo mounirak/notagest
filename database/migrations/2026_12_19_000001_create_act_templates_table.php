@@ -9,6 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('act_templates', function (Blueprint $table) {
+            $table->engine('InnoDB');
             $table->id();
             $table->string('title', 120);
             $table->string('locale', 2);

@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Acte;
+use App\Models\ActTemplate;
+use App\Models\Dossier;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class ActeController extends Controller
+{
+    public function index()
+    {
+        $actes = Acte::with('dossier')->latest('id')->paginate(15);
+
+        return view('actes.index', compact('actes'));
+    }
+
+    public function create(Request $request)
+    {
+        $selection = $request->validate([
+            'template_id' => ['nullable', 'integer', 'exists:act_templates,id'],
+        ]);
+        $template = isset($selection['template_id']) ? ActTemplate::findOrFail($selection['template_id']) : null;
+        $acte = new Acte($template?->only(['title', 'locale', 'body']) ?? []);
+        $templates = ActTemplate::orderBy('title')->get(['id', 'title', 'locale']);
+        $dossiers = Dossier::whereIn('statut', ['ouvert', 'en_cours'])->orderBy('reference')->get();
+
+        return view('actes.form', compact('acte', 'template', 'templates', 'dossiers'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->content($request, [
+            'dossier_id' => ['required', 'integer', 'exists:dossiers,id'],
+            'template_id' => ['nullable', 'integer', 'exists:act_templates,id'],
+        ]);
+
+        $acte = DB::transaction(function () use ($data, $request) {
+            $dossier = Dossier::query()->lockForUpdate()->findOrFail($data['dossier_id']);
+            Gate::authorize('update', $dossier);
+
+            $acte = new Acte($data);
+            $acte->dossier()->associate($dossier);
+            $acte->act_template_id = $data['template_id'] ?? null;
+            $acte->created_by = $request->user()->id;
+            $acte->save();
+
+            return $acte;
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    public function show(Request $request, Acte $acte)
+    {
+        $acte->load('dossier');
+        Gate::authorize('view', $acte->dossier);
+        $canEdit = $request->user()->can('update', $acte->dossier);
+        $canDecide = $canEdit && $this->isResponsibleNotary($request, $acte->dossier);
+
+        return view('actes.show', compact('acte', 'canEdit', 'canDecide'));
+    }
+
+    public function edit(Acte $acte)
+    {
+        Gate::authorize('update', $acte->dossier);
+        abort_unless($acte->status === Acte::DRAFT, 409, __('actes.state_error'));
+
+        return view('actes.form', compact('acte'));
+    }
+
+    public function update(Request $request, Acte $acte)
+    {
+        $data = $this->content($request, ['revision' => ['required', 'integer']]);
+        $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked) use ($data) {
+            $locked->fill($data);
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    public function validateDraft(Request $request, Acte $acte)
+    {
+        $data = $request->validate(['revision' => ['required', 'integer']]);
+        $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked, Dossier $dossier) use ($request) {
+            abort_unless($this->isResponsibleNotary($request, $dossier), 403);
+            $locked->status = Acte::VALIDATED;
+            $locked->validated_by = $request->user()->id;
+            $locked->validated_at = now();
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    public function reopen(Request $request, Acte $acte)
+    {
+        $data = $request->validate(['revision' => ['required', 'integer']]);
+        $this->change($acte, $data['revision'], Acte::VALIDATED, function (Acte $locked, Dossier $dossier) use ($request) {
+            abort_unless($this->isResponsibleNotary($request, $dossier), 403);
+            $locked->status = Acte::DRAFT;
+            $locked->validated_by = null;
+            $locked->validated_at = null;
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    public function sign(Request $request, Acte $acte)
+    {
+        $data = $request->validate([
+            'revision' => ['required', 'integer'],
+            'signed_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ]);
+        $this->change($acte, $data['revision'], Acte::VALIDATED, function (Acte $locked, Dossier $dossier) use ($data, $request) {
+            abort_unless($this->isResponsibleNotary($request, $dossier), 403);
+            $locked->status = Acte::SIGNED;
+            $locked->signed_by = $request->user()->id;
+            $locked->signed_on = $data['signed_on'];
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    private function change(Acte $acte, int $revision, string $expectedStatus, callable $apply): void
+    {
+        DB::transaction(function () use ($acte, $revision, $expectedStatus, $apply) {
+            $dossier = Dossier::query()->lockForUpdate()->findOrFail($acte->dossier_id);
+            Gate::authorize('update', $dossier);
+            $locked = $dossier->actes()->lockForUpdate()->findOrFail($acte->id);
+
+            if ($locked->status !== $expectedStatus || $locked->revision !== $revision) {
+                throw ValidationException::withMessages(['revision' => __('actes.state_error')]);
+            }
+
+            $apply($locked, $dossier);
+            $locked->revision++;
+            $locked->save();
+        });
+    }
+
+    private function isResponsibleNotary(Request $request, Dossier $dossier): bool
+    {
+        return $request->user()->hasRole('notaire') && $request->user()->id === $dossier->notaire_id;
+    }
+
+    private function content(Request $request, array $rules): array
+    {
+        return $request->validate($rules + [
+            'title' => ['required', 'string', 'max:120'],
+            'locale' => ['required', Rule::in(['fr', 'en', 'ar'])],
+            'body' => ['required', 'string', 'max:15000'],
+        ], [], __('actes.fields'));
+    }
+
+    private function backToActe(Acte $acte)
+    {
+        return redirect()->route('actes.show', $acte)->with('success', __('actes.saved'));
+    }
+}
