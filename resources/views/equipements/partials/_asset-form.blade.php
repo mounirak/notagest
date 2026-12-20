@@ -31,9 +31,17 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('messages.affectation') }}</label>
-            <input name="assignment" class="form-control"
-                   value="{{ old('assignment', $asset->assignment ?? '') }}">
+            <select name="assigned_to_id" class="form-select">
+                <option value="">— {{ __('messages.non_affecte') }} —</option>
+                @foreach(\App\Models\User::orderBy('name')->get() as $u)
+                    <option value="{{ $u->id }}"
+                        @selected(old('assigned_to_id', $asset->assigned_to_id ?? null) == $u->id)>
+                        {{ $u->name }}
+                    </option>
+                @endforeach
+            </select>
         </div>
+    
         <div class="col-md-4">
             <label class="form-label">{{ __('messages.date_acquisition') }}</label>
             <input type="date" name="acquisition_date" class="form-control"

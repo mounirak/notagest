@@ -15,12 +15,12 @@ class AssetController extends Controller
     {
         $tab = $request->get('tab', 'inventaire');
 
-        $assets = Asset::query()
-            ->when($request->filled('category'), fn($q) => $q->where('category', $request->category))
-            ->when($request->filled('state'), fn($q) => $q->where('state', $request->state))
-            ->when($request->filled('location'), fn($q) => $q->where('location', 'like', '%' . $request->location . '%'))
-            ->orderBy('inventory_code')
-            ->get();
+        $assets = Asset::with('assignedTo')
+                    ->when($request->filled('category'), fn($q) => $q->where('category', $request->category))
+                    ->when($request->filled('state'), fn($q) => $q->where('state', $request->state))
+                    ->when($request->filled('location'), fn($q) => $q->where('location', 'like', '%' . $request->location . '%'))
+                    ->orderBy('inventory_code')
+                    ->get();
 
         return view('equipements.index', [
             'tab'              => $tab,
@@ -44,11 +44,16 @@ class AssetController extends Controller
             'category'         => 'required|string|max:100',
             'designation'      => 'required|string|max:150',
             'location'         => 'nullable|string|max:100',
-            'assignment'       => 'nullable|string|max:100',
             'acquisition_date' => 'nullable|date',
             'cost'             => 'nullable|numeric|min:0',
             'state'            => 'required|in:disponible,en_panne,en_reparation,reforme',
+            'assigned_to_id'   => 'nullable|exists:users,id',
         ]);
+
+        // On ne prend pas "assignment" du formulaire : il est déduit de la personne choisie
+        $data['assignment'] = !empty($data['assigned_to_id'])
+            ? \App\Models\User::find($data['assigned_to_id'])->name
+            : null;
 
         Asset::create($data);
 
@@ -58,7 +63,8 @@ class AssetController extends Controller
 
     public function show(Asset $equipement)
     {
-        $equipement->load(['movements.author', 'incidents.interventions', 'replacedBy']);
+        $equipement->load(['movements.author', 'incidents.interventions', 'replacedBy', 'assignedTo']);
+        
 
         return view('equipements.show', ['asset' => $equipement]);
     }
@@ -71,11 +77,16 @@ class AssetController extends Controller
     public function update(Request $request, Asset $equipement)
     {
         $data = $request->validate([
-            'designation' => 'required|string|max:150',
-            'category'    => 'required|string|max:100',
-            'cost'        => 'nullable|numeric|min:0',
-            'state'       => 'required|in:disponible,en_panne,en_reparation,reforme',
+            'designation'    => 'required|string|max:150',
+            'category'       => 'required|string|max:100',
+            'cost'           => 'nullable|numeric|min:0',
+            'state'          => 'required|in:disponible,en_panne,en_reparation,reforme',
+            'assigned_to_id' => 'nullable|exists:users,id',
         ]);
+
+        $data['assignment'] = !empty($data['assigned_to_id'])
+            ? \App\Models\User::find($data['assigned_to_id'])->name
+            : null;
 
         $equipement->update($data);
 
@@ -94,6 +105,7 @@ class AssetController extends Controller
         $data = $request->validate([
             'new_location'   => 'nullable|string|max:100',
             'new_assignment' => 'nullable|string|max:100',
+            'assigned_to_id' => 'nullable|exists:users,id',
             'moved_at'       => 'required|date',
         ]);
 
@@ -102,19 +114,26 @@ class AssetController extends Controller
             return back()->withErrors(['state' => __('messages.bien_indisponible')]);
         }
 
+        // Le nom affiché vient de la personne choisie (ou de la saisie libre si fournie)
+        $newAssignment = $data['new_assignment'] ?? null;
+        if (!empty($data['assigned_to_id'])) {
+            $newAssignment = \App\Models\User::find($data['assigned_to_id'])->name;
+        }
+
         AssetMovement::create([
             'asset_id'       => $equipement->id,
             'old_location'   => $equipement->location,
-            'new_location'   => $data['new_location'],
+            'new_location'   => $data['new_location'] ?? $equipement->location,
             'old_assignment' => $equipement->assignment,
-            'new_assignment' => $data['new_assignment'],
+            'new_assignment' => $newAssignment,
             'moved_at'       => $data['moved_at'],
             'created_by'     => auth()->id(),
         ]);
 
         $equipement->update([
-            'location'   => $data['new_location']   ?? $equipement->location,
-            'assignment' => $data['new_assignment'] ?? $equipement->assignment,
+            'location'       => $data['new_location']   ?? $equipement->location,
+            'assignment'     => $newAssignment ?? $equipement->assignment,
+            'assigned_to_id' => $data['assigned_to_id'] ?? null,
         ]);
 
         return back()->with('ok', __('messages.bien_deplace'));

@@ -8,7 +8,7 @@ class Asset extends Model
 {
     protected $fillable = [
         'inventory_code', 'category', 'designation', 'location', 'assignment',
-        'acquisition_date', 'cost', 'state', 'replaced_by_id',
+        'acquisition_date', 'cost', 'state', 'replaced_by_id', 'assigned_to_id',
     ];
 
     protected $casts = [
@@ -44,5 +44,9 @@ class Asset extends Model
     public function isDisponible(): bool
     {
         return $this->state === 'disponible';
+    }
+    public function assignedTo()
+    {
+        return $this->belongsTo(User::class, 'assigned_to_id');
     }
 }

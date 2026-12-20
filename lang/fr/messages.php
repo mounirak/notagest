@@ -121,4 +121,5 @@ return [
     'article_maj' => 'Article mis à jour',
     'mouvement_enregistre' => 'Mouvement enregistré',
     'stock_insuffisant' => 'Sortie refusée : la quantité demandée (:demande) dépasse le stock disponible (:dispo).',
+    'non_affecte' => 'Non affecté',
 ];

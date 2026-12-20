@@ -29,7 +29,15 @@
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Nouvelle affectation</label>
-                        <input name="new_assignment" class="form-control" value="{{ $asset->assignment }}">
+                        <select name="assigned_to_id" class="form-select">
+                            <option value="">— Non affecté —</option>
+                            @foreach(\App\Models\User::orderBy('name')->get() as $u)
+                                <option value="{{ $u->id }}"
+                                    @selected($asset->assigned_to_id == $u->id)>
+                                    {{ $u->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Date</label>
