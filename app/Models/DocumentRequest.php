@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DocumentRequest extends Model
@@ -25,6 +26,11 @@ class DocumentRequest extends Model
         return $this->hasMany(DocumentVersion::class);
     }
 
+    public function participation(): BelongsTo
+    {
+        return $this->belongsTo(Participation::class);
+    }
+
     public function allowsUpload(): bool
     {
         return in_array($this->status, [self::PENDING, self::REJECTED], true);
@@ -37,7 +43,8 @@ class DocumentRequest extends Model
                 ->from('participations')
                 ->join('clients', 'clients.id', '=', 'participations.client_id')
                 ->whereColumn('participations.id', 'document_requests.participation_id')
-                ->where('clients.user_id', $userId);
+                ->where('clients.user_id', $userId)
+                ->where('clients.is_active', true);
         });
     }
 }

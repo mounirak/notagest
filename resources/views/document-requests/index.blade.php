@@ -31,7 +31,7 @@
                             @endif
                         </td>
                         <td><bdi>{{ $item->reference }}</bdi></td>
-                        <td><bdi>{{ $item->client_name }}</bdi> · <bdi>{{ $item->role }}</bdi></td>
+                        <td><bdi>{{ $item->participation->client->display_name }}</bdi> · <bdi>{{ $item->participation->qualite }}</bdi></td>
                         <td>{{ $item->due_on?->format('Y-m-d') ?? '—' }}</td>
                         <td>{{ __('document_requests.statuses.'.$item->status) }}</td>
                     </tr>

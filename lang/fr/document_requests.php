@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'party_has_requests' => 'Cette partie a des demandes de documents. Elle ne peut pas être supprimée ni réattribuée.',
+    'dossier_has_requests' => 'Ce dossier contient des demandes de documents et ne peut pas être supprimé.',
     'unavailable' => 'Les demandes seront disponibles après installation des dossiers et des parties.',
     'heading' => 'Demandes de documents',
     'new' => 'Nouvelle demande',

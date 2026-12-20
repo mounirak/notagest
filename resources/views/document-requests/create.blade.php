@@ -26,7 +26,7 @@
             <select class="form-select" id="party" name="participation_id" required>
                 <option value="">{{ __('document_requests.choose_party') }}</option>
                 @foreach($parties as $party)
-                    <option value="{{ $party->id }}" @selected((string) old('participation_id') === (string) $party->id)>{{ $party->nom }} · {{ $party->role }}</option>
+                    <option value="{{ $party->id }}" @selected((string) old('participation_id') === (string) $party->id)>{{ $party->client->display_name }} · {{ $party->qualite }}</option>
                 @endforeach
             </select>
             @error('participation_id') <div class="text-danger">{{ $message }}</div> @enderror

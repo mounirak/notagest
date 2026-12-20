@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'party_has_requests' => 'This party has document requests and cannot be removed or reassigned.',
+    'dossier_has_requests' => 'This case file has document requests and cannot be deleted.',
     'unavailable' => 'Document requests will be available once case files and parties are installed.',
     'heading' => 'Document requests',
     'new' => 'New request',

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (! Schema::hasColumns('dossiers', ['id', 'reference'])
             || ! Schema::hasColumns('clients', ['id', 'nom'])
-            || ! Schema::hasColumns('participations', ['id', 'dossier_id', 'client_id', 'role'])) {
+            || ! Schema::hasColumns('participations', ['id', 'dossier_id', 'client_id', 'qualite'])) {
             throw new RuntimeException('Apply the dossier, client and participation migrations before F04.');
         }
 

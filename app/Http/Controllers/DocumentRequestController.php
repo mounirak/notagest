@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\DocumentRequest;
-use Illuminate\Database\Query\Builder;
+use App\Models\Dossier;
+use App\Models\Participation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -15,8 +17,8 @@ class DocumentRequestController extends Controller
         $requests = DocumentRequest::query()
             ->join('participations', 'participations.id', '=', 'document_requests.participation_id')
             ->join('dossiers', 'dossiers.id', '=', 'participations.dossier_id')
-            ->join('clients', 'clients.id', '=', 'participations.client_id')
-            ->select('document_requests.*', 'dossiers.reference', 'clients.nom as client_name', 'participations.role')
+            ->with('participation.client')
+            ->select('document_requests.*', 'dossiers.reference')
             ->latest('document_requests.id')
             ->paginate(15);
 
@@ -30,8 +32,8 @@ class DocumentRequestController extends Controller
         $dossiers = DB::table('dossiers')->orderBy('reference')->get(['id', 'reference']);
         $parties = $dossierId === null
             ? collect()
-            : $this->parties($dossierId)->orderBy('clients.nom')
-                ->get(['participations.id', 'clients.nom', 'participations.role']);
+            : $this->parties($dossierId)->with('client')->get()
+                ->sortBy(fn (Participation $party) => $party->client->display_name);
 
         return view('document-requests.create', compact('dossiers', 'dossierId', 'parties'));
     }
@@ -47,6 +49,11 @@ class DocumentRequestController extends Controller
         ], [], __('document_requests.fields'));
 
         DB::transaction(function () use ($data, $request) {
+            $dossier = Dossier::query()->lockForUpdate()->find($data['dossier_id']);
+            if ($dossier === null) {
+                throw ValidationException::withMessages(['dossier_id' => __('dossiers_ui.exists')]);
+            }
+
             $party = $this->parties($data['dossier_id'])
                 ->where('participations.id', $data['participation_id'])
                 ->lockForUpdate()->first(['participations.id']);
@@ -69,9 +76,7 @@ class DocumentRequestController extends Controller
 
     private function parties(int $dossierId): Builder
     {
-        return DB::table('participations')
-            ->join('clients', 'clients.id', '=', 'participations.client_id')
-            ->join('dossiers', 'dossiers.id', '=', 'participations.dossier_id')
-            ->where('participations.dossier_id', $dossierId);
+        return Participation::query()->where('dossier_id', $dossierId)
+            ->whereHas('client', fn (Builder $client) => $client->where('is_active', true));
     }
 }

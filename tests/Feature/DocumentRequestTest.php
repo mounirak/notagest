@@ -3,12 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\DocumentRequest;
+use App\Models\Dossier;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -24,38 +23,21 @@ class DocumentRequestTest extends TestCase
             'cache.default' => 'array',
         ]);
 
-        // Minimal stand-ins for the case and party migrations owned by F02/F03.
-        Schema::create('dossiers', function (Blueprint $table) {
-            $table->id();
-            $table->string('reference');
-        });
-        Schema::create('clients', function (Blueprint $table) {
-            $table->id();
-            $table->string('nom');
-            $table->unsignedBigInteger('user_id')->nullable();
-        });
-        Schema::create('participations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('dossier_id')->constrained();
-            $table->foreignId('client_id')->constrained();
-            $table->string('role');
-        });
-
         $this->artisan('migrate')->assertSuccessful();
         $this->seed(RoleSeeder::class);
     }
 
     public function test_staff_can_request_a_document_only_from_a_party_in_the_selected_case(): void
     {
-        $case = DB::table('dossiers')->insertGetId(['reference' => 'DOS-TEST-01']);
-        $otherCase = DB::table('dossiers')->insertGetId(['reference' => 'DOS-TEST-02']);
-        $client = DB::table('clients')->insertGetId(['nom' => 'Client de test']);
-        $otherClient = DB::table('clients')->insertGetId(['nom' => 'Autre client']);
+        $case = $this->caseId('DOS-TEST-01');
+        $otherCase = $this->caseId('DOS-TEST-02');
+        $client = DB::table('clients')->insertGetId(['type' => 'physique', 'nom' => 'Client de test']);
+        $otherClient = DB::table('clients')->insertGetId(['type' => 'morale', 'raison_sociale' => 'Autre client']);
         $party = DB::table('participations')->insertGetId([
-            'dossier_id' => $case, 'client_id' => $client, 'role' => 'vendeur',
+            'dossier_id' => $case, 'client_id' => $client, 'qualite' => 'vendeur',
         ]);
         $otherParty = DB::table('participations')->insertGetId([
-            'dossier_id' => $otherCase, 'client_id' => $otherClient, 'role' => 'acheteur',
+            'dossier_id' => $otherCase, 'client_id' => $otherClient, 'qualite' => 'acheteur',
         ]);
 
         $url = '/demandes-documents';
@@ -91,10 +73,10 @@ class DocumentRequestTest extends TestCase
         $owner = User::role('client')->firstOrFail();
         $other = User::factory()->create(['locale' => 'fr', 'is_active' => true])->assignRole('client');
         $staff = User::role('secretaire')->firstOrFail();
-        $case = DB::table('dossiers')->insertGetId(['reference' => 'DOS-09']);
-        $client = DB::table('clients')->insertGetId(['nom' => 'Client de test', 'user_id' => $owner->id]);
+        $case = $this->caseId('DOS-09');
+        $client = DB::table('clients')->insertGetId(['type' => 'physique', 'nom' => 'Client de test', 'user_id' => $owner->id]);
         $party = DB::table('participations')->insertGetId([
-            'dossier_id' => $case, 'client_id' => $client, 'role' => 'vendeur',
+            'dossier_id' => $case, 'client_id' => $client, 'qualite' => 'vendeur',
         ]);
         $item = DocumentRequest::create([
             'participation_id' => $party, 'requested_by' => $staff->id, 'title' => 'Copie CIN',
@@ -156,5 +138,27 @@ class DocumentRequestTest extends TestCase
         $this->from($url)->post($url, ['document' => $pdf()])->assertSessionHasErrors('document');
         $this->get($url)->assertOk()->assertSee('Version 1')->assertSee('Version 2');
         $this->assertDatabaseCount('document_versions', 2);
+
+        DB::table('clients')->where('id', $client)->update(['is_active' => false]);
+        $this->get('/mes-documents')->assertOk()->assertDontSee('Copie CIN');
+        $this->get($firstDownload)->assertNotFound();
+
+        $replacement = DB::table('clients')->insertGetId(['type' => 'physique', 'nom' => 'Remplaçant']);
+        $this->actingAs($staff)->put(route('participations.update', [$case, $party]), [
+            'client_id' => $replacement, 'qualite' => 'vendeur', 'montant_du' => 0,
+        ])->assertSessionHasErrors('client_id');
+        $this->assertDatabaseHas('participations', ['id' => $party, 'client_id' => $client]);
+        $this->delete(route('dossiers.destroy', $case))->assertSessionHasErrors('dossier');
+    }
+
+    private function caseId(string $reference): int
+    {
+        return Dossier::create([
+            'reference' => $reference,
+            'type' => 'vente',
+            'objet' => 'Dossier de test',
+            'ouvert_le' => today(),
+            'notaire_id' => User::role('notaire')->firstOrFail()->id,
+        ])->id;
     }
 }
