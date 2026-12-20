@@ -38,7 +38,10 @@ class ActeTest extends TestCase
         $acte = Acte::sole();
         $this->assertSame($template->id, $acte->act_template_id);
         $this->assertSame(Acte::DRAFT, $acte->status);
-        $this->get(route('actes.show', $acte))->assertOk()->assertSee('dir="rtl"', false);
+        $this->get(route('actes.show', $acte))->assertOk()
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('· Brouillon')
+            ->assertSee('Acte enregistré.');
 
         $show = route('actes.show', $acte);
         $validate = route('actes.validate', $acte);
@@ -56,6 +59,7 @@ class ActeTest extends TestCase
         $this->actingAs($notary)->from($show)->post($validate, ['revision' => 1])->assertSessionHasErrors('revision');
         $this->post($validate, ['revision' => 2])->assertRedirect($show);
         $this->assertSame($notary->id, $acte->fresh()->validated_by);
+        $this->get($show)->assertSee('· Validé')->assertSee('Enregistrer la signature');
 
         $this->actingAs($secretary)->from($show)->put($edit, $data + ['revision' => 3])
             ->assertSessionHasErrors('revision');
@@ -72,6 +76,7 @@ class ActeTest extends TestCase
             'body' => 'نص محدث',
         ]);
         $this->assertSame($date, $acte->fresh()->signed_on->toDateString());
+        $this->get($show)->assertSee('· Signé')->assertSee('L’acte signé est verrouillé.');
 
         $this->from($show)->put($edit, $data + ['revision' => 6])->assertSessionHasErrors('revision');
         $this->from($show)->post(route('actes.reopen', $acte), ['revision' => 6])->assertSessionHasErrors('revision');
