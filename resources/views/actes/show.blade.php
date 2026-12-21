@@ -50,15 +50,18 @@
         </form>
     @elseif($canDecide && $acte->status === \App\Models\Acte::VALIDATED)
         <div class="card p-3">
-            <form method="POST" action="{{ route('actes.sign', $acte) }}">
+            <form method="POST" action="{{ route('actes.sign', $acte) }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="revision" value="{{ $acte->revision }}">
                 <label class="form-label" for="signed_on">{{ __('actes.fields.signed_on') }}</label>
                 <div class="d-flex flex-wrap gap-2">
                     <input class="form-control w-auto" id="signed_on" name="signed_on" type="date"
                            value="{{ old('signed_on') }}" max="{{ today()->toDateString() }}" required>
-                    <button class="btn btn-rouge">{{ __('actes.sign') }}</button>
                 </div>
+                @if($acte->sale_snapshot !== null)
+                    @include('actes.signature-upload')
+                @endif
+                <button class="btn btn-rouge mt-2" id="record-acte-signature">{{ __('actes.sign') }}</button>
             </form>
             <form method="POST" action="{{ route('actes.reopen', $acte) }}" class="mt-3">
                 @csrf

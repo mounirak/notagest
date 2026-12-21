@@ -45,6 +45,8 @@
         .signatures table { width: 100%; border-collapse: collapse; }
         .signatures td { width: 48%; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
         .sign-line { border-bottom: 1px solid #b6a4a8; height: 11mm; margin-bottom: 2mm; }
+        .notary-signature { page-break-inside: avoid; }
+        .notary-signature img { max-width: 62mm; max-height: 23mm; }
     </style>
 </head>
 <body>
@@ -125,5 +127,11 @@
             @endforeach
         </tr></table>
     </div>
+    @if(!empty($signatureUri))
+        <div class="notary-signature">
+            <h2>{{ $pdfText($label('notary_signature')) }}</h2>
+            <img src="{{ $signatureUri }}" alt="">
+        </div>
+    @endif
 </body>
 </html>

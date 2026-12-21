@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\LocalizedPdf;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class SaleDeedPdfTest extends TestCase
@@ -86,8 +87,22 @@ class SaleDeedPdfTest extends TestCase
 
         $this->actingAs($notary)->post(route('actes.validate', $acte), ['revision' => 2])
             ->assertRedirect(route('actes.show', $acte));
-        $this->post(route('actes.sign', $acte), ['revision' => 3, 'signed_on' => today()->toDateString()])
+        $signUrl = route('actes.sign', $acte);
+        $signatureData = ['revision' => 3, 'signed_on' => today()->toDateString()];
+        $this->get(route('actes.show', $acte))->assertOk()->assertSee('name="signature_image"', false);
+        $this->post($signUrl, $signatureData + [
+            'signature_image' => UploadedFile::fake()->createWithContent('invalid.jpg', 'Not an image.'),
+        ])->assertSessionHasErrors('signature_image');
+        $this->assertSame(Acte::VALIDATED, $acte->fresh()->status);
+        $this->assertNull($acte->fresh()->signatureImage);
+
+        $jpeg = file_get_contents(__DIR__.'/../Fixtures/notary-signature.jpg');
+        $this->post($signUrl, $signatureData + [
+            'signature_image' => UploadedFile::fake()->createWithContent('signature.jpg', $jpeg),
+        ])
             ->assertRedirect(route('actes.show', $acte));
+        $this->assertSame('data:image/jpeg;base64,'.base64_encode($jpeg), $acte->fresh()->signatureImage->dataUri());
+        $this->post($signUrl, ['revision' => 4] + $signatureData)->assertSessionHasErrors('revision');
         $seller->update(['nom' => 'Modification après signature']);
         $case->update(['objet' => 'Objet changé']);
         $this->assertSame('Vendeur mis à jour', $acte->fresh()->sale_snapshot['sellers'][0]['name']);
@@ -97,6 +112,7 @@ class SaleDeedPdfTest extends TestCase
             $response = $this->get(route('actes.pdf', [$acte, $locale]))
                 ->assertOk()->assertHeader('Content-Type', 'application/pdf');
             $this->assertStringStartsWith('%PDF-', $response->getContent());
+            $this->assertStringContainsString('/Subtype /Image', $response->getContent());
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
             $viewData = [
                 'acte' => $acte->fresh(),

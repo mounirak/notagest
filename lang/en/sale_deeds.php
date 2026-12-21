@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'notary_signature' => 'Notary signature',
     'translations' => 'Translation',
     'translation_help' => 'Enter the reviewed text for this language. Blank fields use the original text. Identifiers remain unchanged.',
     'name' => 'Name',

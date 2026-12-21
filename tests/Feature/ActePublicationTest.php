@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\SaleDeedSnapshot;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ActePublicationTest extends TestCase
@@ -52,7 +53,11 @@ class ActePublicationTest extends TestCase
         $this->actingAs($notary)->put($publish, ['recipients' => [$seller->id]])->assertConflict();
         $this->assertDatabaseCount('acte_publications', 0);
         $this->post(route('actes.validate', $acte), ['revision' => 1])->assertRedirect();
-        $this->post(route('actes.sign', $acte), ['revision' => 2, 'signed_on' => today()->toDateString()])->assertRedirect();
+        $this->post(route('actes.sign', $acte), [
+            'revision' => 2,
+            'signed_on' => today()->toDateString(),
+            'signature_image' => UploadedFile::fake()->createWithContent('signature.jpg', file_get_contents(__DIR__.'/../Fixtures/notary-signature.jpg')),
+        ])->assertRedirect();
 
         $this->actingAs($secretary)->put($publish, ['recipients' => [$seller->id]])->assertForbidden();
         $this->actingAs($anotherNotary)->get($form)->assertForbidden();
@@ -69,6 +74,7 @@ class ActePublicationTest extends TestCase
         $this->actingAs($seller)->get($documents)->assertOk()->assertSee('Acte à publier');
         $response = $this->get($pdf)->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+        $this->assertStringContainsString('/Subtype /Image', $response->getContent());
         $this->get(route('actes.pdf', [$acte, 'ar']))->assertForbidden();
 
         $this->actingAs($buyer)->get($documents)->assertOk()->assertDontSee('Acte à publier');

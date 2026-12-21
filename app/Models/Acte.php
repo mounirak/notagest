@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Acte extends Model
 {
@@ -33,6 +34,11 @@ class Acte extends Model
     public function publications(): HasMany
     {
         return $this->hasMany(ActePublication::class);
+    }
+
+    public function signatureImage(): HasOne
+    {
+        return $this->hasOne(ActeSignatureImage::class);
     }
 
     public function hasSignedPdf(): bool

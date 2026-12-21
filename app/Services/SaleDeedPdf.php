@@ -30,6 +30,7 @@ class SaleDeedPdf
             'sale' => $sale,
             'documentTitle' => $translation['title'] ?? $acte->title,
             'documentBody' => $translation['body'] ?? $acte->body,
+            'signatureUri' => $acte->hasSignedPdf() ? $acte->signatureImage?->dataUri() : null,
         ], $locale), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.$filename.'"',

@@ -199,9 +199,25 @@ class ActeController extends Controller
         $data = $request->validate([
             'revision' => ['required', 'integer'],
             'signed_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'signature_image' => [
+                'nullable', 'file', 'mimetypes:image/jpeg', 'max:1024', 'dimensions:max_width=1200,max_height=500',
+            ],
+        ], [
+            'signature_image.mimetypes' => __('actes.signature_image_error'),
+            'signature_image.dimensions' => __('actes.signature_image_error'),
+            'signature_image.max' => __('actes.signature_image_error'),
         ]);
         $this->change($acte, $data['revision'], Acte::VALIDATED, function (Acte $locked, Dossier $dossier) use ($data, $request) {
             abort_unless($this->isResponsibleNotary($request, $dossier), 403);
+            if (isset($data['signature_image'])) {
+                if ($locked->sale_snapshot === null) {
+                    throw ValidationException::withMessages(['signature_image' => __('actes.signature_image_pdf_required')]);
+                }
+
+                $locked->signatureImage()->create([
+                    'jpeg_base64' => base64_encode($data['signature_image']->get()),
+                ]);
+            }
             $locked->status = Acte::SIGNED;
             $locked->signed_by = $request->user()->id;
             $locked->signed_on = $data['signed_on'];

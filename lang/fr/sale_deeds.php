@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'notary_signature' => 'Signature du notaire',
     'translations' => 'Traduction',
     'translation_help' => 'Saisissez les textes relus pour cette langue. Les champs laissés vides reprennent le texte original. Les identifiants restent inchangés.',
     'name' => 'Nom',
