@@ -105,8 +105,64 @@ class ActeController extends Controller
         $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked, Dossier $dossier) use ($data, $request, $sales) {
             $locked->fill($data);
             if ($request->boolean('refresh_sale')) {
-                $locked->sale_snapshot = $sales->capture($dossier);
+                $snapshot = $sales->capture($dossier);
+                $previous = $locked->sale_snapshot ?? [];
+                if ($snapshot == collect($previous)->except('translations')->all()) {
+                    $snapshot['translations'] = $previous['translations'] ?? [];
+                }
+                $locked->sale_snapshot = $snapshot;
             }
+            if ($locked->sale_snapshot !== null) {
+                $snapshot = $locked->sale_snapshot;
+                foreach (array_keys($snapshot['translations'] ?? []) as $locale) {
+                    foreach (['title', 'body'] as $field) {
+                        if ($locked->isDirty($field)) {
+                            unset($snapshot['translations'][$locale][$field]);
+                        }
+                    }
+                }
+                $locked->sale_snapshot = $snapshot;
+            }
+        });
+
+        return $this->backToActe($acte);
+    }
+
+    public function editTranslation(Acte $acte, string $locale)
+    {
+        Gate::authorize('update', $acte->dossier);
+        abort_if($acte->sale_snapshot === null, 404);
+        abort_unless($acte->status === Acte::DRAFT, 409, __('actes.state_error'));
+        $translation = $acte->sale_snapshot['translations'][$locale] ?? [];
+
+        return view('actes.sale-translation', compact('acte', 'locale', 'translation'));
+    }
+
+    public function updateTranslation(Request $request, Acte $acte, string $locale)
+    {
+        $data = $request->validate([
+            'revision' => ['required', 'integer'],
+            'title' => ['nullable', 'string', 'max:120'],
+            'body' => ['nullable', 'string', 'max:15000'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'notary' => ['nullable', 'string', 'max:255'],
+            'parties' => ['sometimes', 'array:sellers,buyers,other_parties'],
+            'parties.*' => ['array'],
+            'parties.*.*' => ['array:name,address,representative,role'],
+            'parties.*.*.name' => ['nullable', 'string', 'max:255'],
+            'parties.*.*.address' => ['nullable', 'string', 'max:1200'],
+            'parties.*.*.representative' => ['nullable', 'string', 'max:255'],
+            'parties.*.*.role' => ['nullable', 'string', 'max:255'],
+        ]);
+        $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked) use ($data, $locale) {
+            $snapshot = $locked->sale_snapshot;
+            abort_if($snapshot === null, 404);
+            unset($data['revision']);
+            foreach ($data['parties'] ?? [] as $group => $parties) {
+                $data['parties'][$group] = array_intersect_key($parties, $snapshot[$group]);
+            }
+            $snapshot['translations'][$locale] = $data;
+            $locked->sale_snapshot = $snapshot;
         });
 
         return $this->backToActe($acte);

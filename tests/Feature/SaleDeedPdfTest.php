@@ -6,6 +6,7 @@ use App\Models\Acte;
 use App\Models\Client;
 use App\Models\Dossier;
 use App\Models\User;
+use App\Services\LocalizedPdf;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -67,6 +68,16 @@ class SaleDeedPdfTest extends TestCase
         $this->put(route('actes.update', $regularDraft), $data + ['revision' => 1, 'refresh_sale' => 1])
             ->assertRedirect(route('actes.show', $regularDraft));
         $this->assertSame('VENTE-PDF-TEST', $regularDraft->fresh()->sale_snapshot['reference']);
+        $translate = route('actes.translation.update', [$regularDraft, 'ar']);
+        $this->get(route('actes.translation.edit', [$regularDraft, 'ar']))->assertOk();
+        $this->put($translate, [
+            'revision' => 2,
+            'title' => 'عقد تجريبي',
+            'body' => 'شروط البيع بالعربية',
+            'subject' => 'معدات تجريبية',
+            'parties' => ['sellers' => [['name' => 'البائع التجريبي']]],
+        ])->assertRedirect();
+        $this->assertSame('شروط البيع بالعربية', $regularDraft->fresh()->sale_snapshot['translations']['ar']['body']);
 
         $seller->update(['nom' => 'Vendeur mis à jour']);
         $this->put(route('actes.update', $acte), $data + ['revision' => 1, 'refresh_sale' => 1])
@@ -88,6 +99,18 @@ class SaleDeedPdfTest extends TestCase
             $this->assertStringStartsWith('%PDF-', $response->getContent());
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         }
+
+        $this->mock(LocalizedPdf::class, function ($mock) {
+            $mock->shouldReceive('render')->once()->withArgs(fn (string $view, array $data, string $locale) =>
+                $locale === 'ar'
+                && $data['documentTitle'] === 'عقد تجريبي'
+                && $data['documentBody'] === 'شروط البيع بالعربية'
+                && $data['sale']['subject'] === 'معدات تجريبية'
+                && $data['sale']['sellers'][0]['name'] === 'البائع التجريبي'
+                && $data['sale']['sellers'][0]['identifier'] === 'TEST-001'
+            )->andReturn('%PDF-');
+        });
+        $this->get(route('actes.pdf', [$regularDraft, 'ar']))->assertOk();
 
         $this->get(route('actes.pdf', [$acte, 'de']))->assertNotFound();
         $this->actingAs(User::role('client')->firstOrFail())

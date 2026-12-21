@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'translations' => 'Translation',
+    'translation_help' => 'Enter the reviewed text for this language. Blank fields use the original text. Identifiers remain unchanged.',
+    'name' => 'Name',
+    'role' => 'Role',
+    'CIN' => 'National ID number',
+    'ICE' => 'Company ID number',
     'prepare' => 'Prepare the sale PDF',
     'case_details' => 'Case details used in the PDF',
     'open_case' => 'Open case file',

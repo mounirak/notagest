@@ -23,6 +23,15 @@
 
     @if($acte->sale_snapshot !== null)
         @include('actes.pdf-links')
+        @if($canEdit && $acte->status === \App\Models\Acte::DRAFT)
+            <div class="d-flex flex-wrap gap-2 my-3" aria-label="{{ __('sale_deeds.translations') }}">
+                @foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ route('actes.translation.edit', [$acte, $locale]) }}">
+                        {{ __('sale_deeds.translations') }} · {{ $label }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
     @endif
 
     <article class="card p-4 my-3" dir="{{ $acte->locale === 'ar' ? 'rtl' : 'ltr' }}"

@@ -46,6 +46,10 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('dossier')->name('actes.sale-preview');
         Route::get('actes/{acte}/pdf/{locale}', SaleDeedPdfController::class)
             ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
+        Route::get('actes/{acte}/traductions/{locale}', [ActeController::class, 'editTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.edit');
+        Route::put('actes/{acte}/traductions/{locale}', [ActeController::class, 'updateTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.update');
         Route::resource('actes', ActeController::class)->except('destroy');
     });
 

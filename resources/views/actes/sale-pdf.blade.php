@@ -50,7 +50,7 @@
 <body>
     <div class="brand">NotaGest</div>
     <h1>{{ $pdfText($label('title')) }}</h1>
-    <p class="subtitle">{{ $pdfText($acte->title) }}</p>
+    <p class="subtitle">{{ $pdfText($documentTitle ?? $acte->title) }}</p>
 
     <table class="meta">
         @foreach([
@@ -77,7 +77,13 @@
                 <div class="party">
                     <p><strong>{{ $pdfText($party['name']) }}</strong>@if($group === 'other_parties') · {{ $pdfText($party['role']) }}@endif</p>
                     @if($party['identifier'])
-                        <p class="details"><span class="code">{{ $party['id_label'] }} {{ $party['identifier'] }}</span></p>
+                        <p class="details">
+                            @if($rtl)
+                                <span class="code">{{ $party['identifier'] }}</span> · {{ $pdfText($label($party['id_label'])) }}
+                            @else
+                                <span class="code">{{ $party['id_label'] }} {{ $party['identifier'] }}</span>
+                            @endif
+                        </p>
                     @endif
                     @foreach(['address', 'representative'] as $field)
                         @if($party[$field])
@@ -99,7 +105,7 @@
     <div class="body">{{ $pdfText($sale['subject']) }}</div>
 
     <h2>{{ $pdfText($label('terms')) }}</h2>
-    <div class="body">{{ $pdfText($acte->body) }}</div>
+    <div class="body">{{ $pdfText($documentBody ?? $acte->body) }}</div>
 
     @unless($acte->signed_on)
         <div class="signatures">
