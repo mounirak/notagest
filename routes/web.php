@@ -12,8 +12,9 @@ use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Middleware\EnsureDocumentRequestsReady;
-use App\Http\Middleware\EnsureDocumentVersionsReady;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ClientPaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -97,13 +98,38 @@ Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
     Route::post('dossiers/{dossier}/participations', [ParticipationController::class, 'store'])->name('participations.store');
     Route::put('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'update'])->name('participations.update');
     Route::delete('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'destroy'])->name('participations.destroy');
+    // ===== MODULE PAIEMENTS =====
+
+    // ===== MODULE PAIEMENTS =====
+
+    Route::get('/paiements', [PaymentController::class, 'index'])
+        ->name('payments.index');
+
+    Route::get('/paiements/create', [PaymentController::class, 'create'])
+        ->name('payments.create');
+
+    Route::post('/paiements', [PaymentController::class, 'store'])
+        ->name('payments.store');
+
+    Route::patch('/paiements/{payment}/annuler', [PaymentController::class, 'cancel'])
+        ->name('payments.cancel');
+        Route::get('/paiements/{payment}/recu', [PaymentController::class, 'receipt'])
+    ->name('payments.receipt');
 });
 
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::get('/espace-client', [EspaceClientController::class, 'index'])->name('espace-client.index');
     Route::get('/espace-client/dossiers/{dossier}', [EspaceClientController::class, 'show'])->name('espace-client.show');
+    Route::get('/mon-espace/paiements', [ClientPaymentController::class, 'index'])
+    ->name('client.payments.index');
+
+    Route::get('/mon-espace/paiements/{payment}/recu', [ClientPaymentController::class, 'receipt'])
+        ->name('client.payments.receipt');
 });
 
 Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
+
+
+
 
 require __DIR__.'/auth.php';
