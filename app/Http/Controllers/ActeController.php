@@ -7,6 +7,7 @@ use App\Models\ActTemplate;
 use App\Models\Dossier;
 use App\Models\NotarySignature;
 use App\Services\SaleDeedSnapshot;
+use App\Services\DeedAutomaticTranslation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -141,6 +142,28 @@ class ActeController extends Controller
         });
 
         return $this->backToActe($acte);
+    }
+
+    public function translateAutomatically(Request $request, Acte $acte, DeedAutomaticTranslation $translator)
+    {
+        Gate::authorize('update', $acte->dossier);
+        abort_if($acte->sale_snapshot === null, 404);
+        abort_unless($acte->status === Acte::DRAFT, 409, __('actes.state_error'));
+        $data = $request->validate(['revision' => ['required', 'integer']]);
+        if ($acte->revision !== (int) $data['revision']) {
+            throw ValidationException::withMessages(['revision' => __('actes.state_error')]);
+        }
+
+        $translations = $translator->generate($acte);
+        if ($translations !== ($acte->sale_snapshot['translations'] ?? [])) {
+            $this->change($acte, (int) $data['revision'], Acte::DRAFT, function (Acte $locked) use ($translations) {
+                $snapshot = $locked->sale_snapshot;
+                $snapshot['translations'] = $translations;
+                $locked->sale_snapshot = $snapshot;
+            });
+        }
+
+        return redirect()->route('actes.show', $acte)->with('success', __('sale_deeds.auto_translation_saved'));
     }
 
     public function editTranslation(Acte $acte, string $locale)

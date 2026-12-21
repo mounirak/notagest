@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'auto_translate' => 'Traduire automatiquement',
+    'auto_translation_help' => 'Complète les traductions manquantes. Relisez les textes avant de valider.',
+    'auto_translation_saved' => 'Traductions manquantes complétées. Relisez-les avant de valider l’acte.',
+    'auto_translation_unavailable' => 'Le service local de traduction est indisponible. Les traductions enregistrées ont été conservées.',
     'missing_body_translations' => 'Le texte original sera utilisé dans ces PDF tant que la traduction du texte manque : :languages.',
     'roles' => [
         'seller' => 'Vendeur',

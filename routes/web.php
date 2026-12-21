@@ -56,6 +56,8 @@ Route::middleware('auth')->group(function () {
             ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
         Route::get('actes/{acte}/traductions/{locale}', [ActeController::class, 'editTranslation'])
             ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.edit');
+        Route::post('actes/{acte}/traductions/automatique', [ActeController::class, 'translateAutomatically'])
+            ->name('actes.translation.auto');
         Route::put('actes/{acte}/traductions/{locale}', [ActeController::class, 'updateTranslation'])
             ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.update');
         Route::resource('actes', ActeController::class)->except('destroy');

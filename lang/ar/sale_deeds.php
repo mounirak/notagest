@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'auto_translate' => 'الترجمة التلقائية',
+    'auto_translation_help' => 'تكمل الترجمات الناقصة. راجع النصوص قبل المصادقة.',
+    'auto_translation_saved' => 'اكتملت الترجمات الناقصة. راجعها قبل المصادقة على العقد.',
+    'auto_translation_unavailable' => 'خدمة الترجمة المحلية غير متاحة. تم الاحتفاظ بالترجمات المحفوظة.',
     'missing_body_translations' => 'يظهر نص العقد الأصلي في نسخ PDF التالية ما دامت ترجمته غير متوفرة: :languages.',
     'roles' => [
         'seller' => 'البائع',

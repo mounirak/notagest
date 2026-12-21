@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'auto_translate' => 'Translate automatically',
+    'auto_translation_help' => 'Fills missing translations. Review the text before validation.',
+    'auto_translation_saved' => 'Missing translations filled. Review them before validating the deed.',
+    'auto_translation_unavailable' => 'The local translation service is unavailable. Saved translations were preserved.',
     'missing_body_translations' => 'These PDFs will use the original deed text until a translation is available for :languages.',
     'roles' => [
         'seller' => 'Seller',

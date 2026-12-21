@@ -9,6 +9,12 @@
             · {{ __('actes.statuses.'.$acte->status) }}
         </div>
         @if($canEdit && $acte->status === \App\Models\Acte::DRAFT)
+            <form method="POST" action="{{ route('actes.translation.auto', $acte) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                @csrf
+                <input type="hidden" name="revision" value="{{ $acte->revision }}">
+                <button class="btn btn-outline-primary">{{ __('sale_deeds.auto_translate') }}</button>
+                <small class="text-muted">{{ __('sale_deeds.auto_translation_help') }}</small>
+            </form>
             <a class="btn btn-outline-secondary" href="{{ route('actes.edit', $acte) }}">{{ __('actes.edit') }}</a>
         @endif
     </div>
