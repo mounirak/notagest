@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentRequestController;
 use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\DossierController;
+use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\FichePaieController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
@@ -91,6 +94,9 @@ Route::middleware('auth')->group(function () {
         ->name('consommables.movement');
 });
 
+// ===== NOTAIRE + SECRÉTAIRE =====
+// modules des autres membres : clients, dossiers, participations (Mounir),
+// paiements (Doha). Pièces et actes (Marieme) sont plus haut avec role:notaire|secretaire.
 Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
     Route::patch('clients/{client}/deactivate', [ClientController::class, 'deactivate'])->name('clients.deactivate');
     Route::resource('clients', ClientController::class);
@@ -128,6 +134,31 @@ Route::middleware(['auth', 'role:client'])->group(function () {
 });
 
 Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
+
+// ===== NOTAIRE SEULEMENT (Abdelhadi) : personnel, absences, paie, comptes =====
+// un autre rôle reçoit une erreur 403
+Route::middleware(['auth', 'role:notaire'])->group(function () {
+    // pages provisoires, remplacées par les contrôleurs dans les tâches suivantes
+    // personnel (F13)
+    Route::resource('employes', EmployeController::class)->except(['destroy']);
+    Route::patch('employes/{employe}/sortie', [EmployeController::class, 'sortie'])->name('employes.sortie');
+    Route::post('employes/{employe}/salaires', [EmployeController::class, 'ajouterSalaire'])->name('employes.salaires.store');
+
+    // absences et congés (F14)
+    Route::resource('absences', AbsenceController::class)->only(['index', 'create', 'store']);
+    Route::patch('absences/{absence}/accorder', [AbsenceController::class, 'accorder'])->name('absences.accorder');
+    Route::patch('absences/{absence}/refuser', [AbsenceController::class, 'refuser'])->name('absences.refuser');
+    // paie (F15, F16) : adresse /paie, noms de route fiches-paie.*
+    Route::resource('paie', FichePaieController::class)
+        ->only(['index', 'create', 'store', 'show'])
+        ->names('fiches-paie')
+        ->parameters(['paie' => 'fichePaie']);
+    Route::post('paie/{fichePaie}/lignes', [FichePaieController::class, 'ajouterLigne'])->name('fiches-paie.lignes.store');
+    Route::delete('paie/{fichePaie}/lignes/{ligne}', [FichePaieController::class, 'supprimerLigne'])->name('fiches-paie.lignes.destroy');
+    Route::patch('paie/{fichePaie}/valider', [FichePaieController::class, 'valider'])->name('fiches-paie.valider');
+    Route::patch('paie/{fichePaie}/payer', [FichePaieController::class, 'payer'])->name('fiches-paie.payer');
+    Route::view('/comptes', 'bientot')->name('comptes.index');
+});
 
 
 
