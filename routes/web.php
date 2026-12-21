@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentRequestController;
 use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\DossierController;
+use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
@@ -136,7 +137,11 @@ Route::post('/module-locale', [LanguageController::class, 'update'])->middleware
 // un autre rôle reçoit une erreur 403
 Route::middleware(['auth', 'role:notaire'])->group(function () {
     // pages provisoires, remplacées par les contrôleurs dans les tâches suivantes
-    Route::view('/employes', 'bientot')->name('employes.index');
+    // personnel (F13)
+    Route::resource('employes', EmployeController::class)->except(['destroy']);
+    Route::patch('employes/{employe}/sortie', [EmployeController::class, 'sortie'])->name('employes.sortie');
+    Route::post('employes/{employe}/salaires', [EmployeController::class, 'ajouterSalaire'])->name('employes.salaires.store');
+
     Route::view('/absences', 'bientot')->name('absences.index');
     Route::view('/paie', 'bientot')->name('fiches-paie.index');
     Route::view('/comptes', 'bientot')->name('comptes.index');
