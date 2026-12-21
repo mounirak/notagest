@@ -23,6 +23,8 @@ class SaleDeedPdf
                 foreach (['name', 'address', 'representative', 'role'] as $field) {
                     $sale[$group][$index][$field] = $translation['parties'][$group][$index][$field] ?? $party[$field] ?? null;
                 }
+                $sale[$group][$index]['role'] = $translation['parties'][$group][$index]['role']
+                    ?? DeedPartyRole::translate($party['role'], $locale);
             }
         }
 

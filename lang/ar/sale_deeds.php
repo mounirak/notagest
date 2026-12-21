@@ -1,6 +1,23 @@
 <?php
 
 return [
+    'missing_body_translations' => 'يظهر نص العقد الأصلي في نسخ PDF التالية ما دامت ترجمته غير متوفرة: :languages.',
+    'roles' => [
+        'seller' => 'البائع',
+        'female_seller' => 'البائعة',
+        'buyer' => 'المشتري',
+        'female_buyer' => 'المشترية',
+        'donor' => 'الواهب',
+        'female_donor' => 'الواهبة',
+        'donee' => 'الموهوب له',
+        'heir' => 'الوارث',
+        'female_heir' => 'الوارثة',
+        'founder' => 'الشريك المؤسس',
+        'female_founder' => 'الشريكة المؤسسة',
+        'principal' => 'الموكِّل',
+        'female_principal' => 'الموكِّلة',
+        'agent' => 'الوكيل',
+    ],
     'new_structured' => 'عقد جديد',
     'deed_type' => 'نوع العقد',
     'choose_type' => 'اختر النوع',

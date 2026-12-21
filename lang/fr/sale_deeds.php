@@ -1,6 +1,23 @@
 <?php
 
 return [
+    'missing_body_translations' => 'Le texte original sera utilisé dans ces PDF tant que la traduction du texte manque : :languages.',
+    'roles' => [
+        'seller' => 'Vendeur',
+        'female_seller' => 'Vendeuse',
+        'buyer' => 'Acheteur',
+        'female_buyer' => 'Acheteuse',
+        'donor' => 'Donateur',
+        'female_donor' => 'Donatrice',
+        'donee' => 'Donataire',
+        'heir' => 'Héritier',
+        'female_heir' => 'Héritière',
+        'founder' => 'Associé fondateur',
+        'female_founder' => 'Associée fondatrice',
+        'principal' => 'Mandant',
+        'female_principal' => 'Mandante',
+        'agent' => 'Mandataire',
+    ],
     'new_structured' => 'Nouvel acte',
     'deed_type' => 'Type d’acte',
     'choose_type' => 'Choisir un type',

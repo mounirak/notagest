@@ -90,7 +90,7 @@
                             @if($rtl)
                                 <span class="code">{{ $party['identifier'] }}</span> · {{ $pdfText($label($party['id_label'])) }}
                             @else
-                                <span class="code">{{ $party['id_label'] }} {{ $party['identifier'] }}</span>
+                                <span class="code">{{ $label($party['id_label']) }} {{ $party['identifier'] }}</span>
                             @endif
                         </p>
                     @endif

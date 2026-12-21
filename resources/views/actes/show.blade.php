@@ -23,6 +23,14 @@
 
     @if($acte->sale_snapshot !== null)
         @include('actes.pdf-links')
+        @php
+            $missingTranslations = collect(['fr', 'en', 'ar'])->reject(
+                fn ($locale) => $locale === $acte->locale || filled($acte->sale_snapshot['translations'][$locale]['body'] ?? null)
+            );
+        @endphp
+        @if($missingTranslations->isNotEmpty())
+            <p class="form-text">{{ __('sale_deeds.missing_body_translations', ['languages' => $missingTranslations->map(fn ($locale) => strtoupper($locale))->implode(', ')]) }}</p>
+        @endif
         @if($acte->hasSignedPdf() && auth()->user()->hasRole('notaire') && auth()->id() === (int) $acte->dossier->notaire_id)
             <a class="btn btn-rouge mb-3" href="{{ route('actes.publication.edit', $acte) }}">
                 {{ __('acte_publications.heading') }}

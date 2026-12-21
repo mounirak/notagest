@@ -8,6 +8,7 @@ use App\Models\Dossier;
 use App\Models\NotarySignature;
 use App\Models\User;
 use App\Services\LocalizedPdf;
+use App\Services\DeedPartyRole;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -16,6 +17,15 @@ use Tests\TestCase;
 class SaleDeedPdfTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_standard_deed_roles_are_localized_and_custom_roles_are_preserved(): void
+    {
+        $this->assertSame('الواهبة', DeedPartyRole::translate('Donatrice', 'ar'));
+        $this->assertSame('Heir', DeedPartyRole::translate('Héritière', 'en'));
+        $this->assertSame('Mandataire', DeedPartyRole::translate('الوكيل', 'fr'));
+        $this->assertSame('Founding partner', DeedPartyRole::translate('Associée fondatrice', 'en'));
+        $this->assertSame('Rôle libre', DeedPartyRole::translate('Rôle libre', 'ar'));
+    }
 
     public function test_other_case_types_have_a_structured_deed_and_localized_pdf(): void
     {

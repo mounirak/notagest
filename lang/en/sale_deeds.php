@@ -1,6 +1,23 @@
 <?php
 
 return [
+    'missing_body_translations' => 'These PDFs will use the original deed text until a translation is available for :languages.',
+    'roles' => [
+        'seller' => 'Seller',
+        'female_seller' => 'Seller',
+        'buyer' => 'Buyer',
+        'female_buyer' => 'Buyer',
+        'donor' => 'Donor',
+        'female_donor' => 'Donor',
+        'donee' => 'Donee',
+        'heir' => 'Heir',
+        'female_heir' => 'Heir',
+        'founder' => 'Founding partner',
+        'female_founder' => 'Founding partner',
+        'principal' => 'Principal',
+        'female_principal' => 'Principal',
+        'agent' => 'Agent',
+    ],
     'new_structured' => 'New deed',
     'deed_type' => 'Deed type',
     'choose_type' => 'Choose a type',
