@@ -30,7 +30,7 @@
             <a href="{{ route('dossiers.index') }}" class="{{ request()->routeIs('dossiers.*', 'participations.*') ? 'active' : '' }}">{{ __('messages.dossiers') }}</a>
             <a href="#">{{ __('messages.actes') }}</a>
             <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*') ? 'active' : '' }}">{{ __('messages.clients') }}</a>
-            <a href="#">{{ __('messages.paiements') }}</a>
+            <a href="{{ route('payments.index') }}"class="{{ request()->routeIs('payments.*') ? 'active' : '' }}">{{ __('messages.paiements') }}</a>
             <a href="{{ route('equipements.index') }}" class="{{ request()->is('equipements*') ? 'active' : '' }}">{{ __('messages.equipements') }}</a>
         @endrole
 
@@ -45,7 +45,7 @@
         @role('client')
             <a href="{{ route('espace-client.index') }}" class="{{ request()->routeIs('espace-client.*') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
             <a href="#">{{ __('messages.documents') }}</a>
-            <a href="#">{{ __('messages.paiements') }}</a>
+            <a href="{{ route('client.payments.index') }}"class="{{ request()->routeIs('client.payments.*') ? 'active' : '' }}">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
         @endrole
     </nav>
