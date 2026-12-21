@@ -64,6 +64,20 @@ class ActeController extends Controller
         return $this->backToActe($acte);
     }
 
+    public function salePreview(Dossier $dossier, SaleDeedSnapshot $sales)
+    {
+        Gate::authorize('update', $dossier);
+        $snapshot = $sales->capture($dossier);
+
+        return response()->json([
+            'reference' => $snapshot['reference'],
+            'subject' => $snapshot['subject'],
+            'notary' => $snapshot['notary'],
+            'sellers' => array_column($snapshot['sellers'], 'name'),
+            'buyers' => array_column($snapshot['buyers'], 'name'),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function show(Request $request, Acte $acte)
     {
         $acte->load('dossier');

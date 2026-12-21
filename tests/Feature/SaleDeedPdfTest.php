@@ -42,8 +42,15 @@ class SaleDeedPdfTest extends TestCase
 
         $this->actingAs($secretary)->get(route('actes.create', ['vente' => 1]))
             ->assertOk()->assertSee('Nouvel acte de vente');
+        $preview = route('actes.sale-preview', $case);
+        $this->getJson($preview)->assertUnprocessable()->assertJsonValidationErrors('dossier_id');
         $this->post(route('actes.store'), $data)->assertSessionHasErrors('dossier_id');
         $case->participations()->create(['client_id' => $buyer->id, 'qualite' => 'المشتري']);
+        $this->getJson($preview)->assertOk()
+            ->assertJsonPath('reference', 'VENTE-PDF-TEST')
+            ->assertJsonPath('sellers.0', 'Vendeur fictif')
+            ->assertJsonPath('buyers.0', 'شركة تجريبية')
+            ->assertDontSee('TEST-001');
         $this->post(route('actes.store'), $data)->assertRedirect();
         $acte = Acte::sole();
         $this->assertSame('VENTE-PDF-TEST', $acte->sale_snapshot['reference']);
@@ -75,5 +82,6 @@ class SaleDeedPdfTest extends TestCase
         $this->get(route('actes.pdf', [$acte, 'de']))->assertNotFound();
         $this->actingAs(User::role('client')->firstOrFail())
             ->get(route('actes.pdf', [$acte, 'fr']))->assertForbidden();
+        $this->getJson($preview)->assertForbidden();
     }
 }

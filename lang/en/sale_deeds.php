@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'case_details' => 'Case details used in the PDF',
+    'open_case' => 'Open case file',
+    'preview_error' => 'Could not load the case details. Try again.',
     'new' => 'New sale deed',
     'form_help' => 'Choose a sale case file with a seller and a buyer. Enter the agreed terms, including the price if applicable.',
     'refresh' => 'Refresh party and case details from the case file',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'case_details' => 'Données reprises dans le PDF',
+    'open_case' => 'Ouvrir le dossier',
+    'preview_error' => 'Impossible de charger les données du dossier. Réessayez.',
     'new' => 'Nouvel acte de vente',
     'form_help' => 'Choisissez un dossier de vente avec un vendeur et un acheteur. Saisissez les conditions convenues, dont le prix s’il y a lieu.',
     'refresh' => 'Mettre à jour les parties et les informations depuis le dossier',

@@ -45,11 +45,19 @@
                 <select class="form-select mb-3" id="dossier_id" name="dossier_id" required>
                     <option value="">{{ __('actes.choose_case') }}</option>
                     @foreach($dossiers as $dossier)
-                        <option value="{{ $dossier->id }}" @selected((string) old('dossier_id') === (string) $dossier->id)>
+                        <option value="{{ $dossier->id }}"
+                                @if($saleMode)
+                                    data-preview="{{ route('actes.sale-preview', $dossier) }}"
+                                    data-dossier="{{ route('dossiers.show', $dossier) }}"
+                                @endif
+                                @selected((string) old('dossier_id') === (string) $dossier->id)>
                             {{ $dossier->reference }} · {{ $dossier->objet }}
                         </option>
                     @endforeach
                 </select>
+                @if($saleMode)
+                    @include('actes.sale-summary')
+                @endif
             @endif
 
             <label class="form-label" for="title">{{ __('actes.fields.title') }}</label>

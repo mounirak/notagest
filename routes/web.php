@@ -42,6 +42,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:notaire|secretaire');
 
     Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::get('actes/vente/apercu/{dossier}', [ActeController::class, 'salePreview'])
+            ->whereNumber('dossier')->name('actes.sale-preview');
         Route::get('actes/{acte}/pdf/{locale}', SaleDeedPdfController::class)
             ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
         Route::resource('actes', ActeController::class)->except('destroy');
