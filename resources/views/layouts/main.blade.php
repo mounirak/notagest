@@ -37,10 +37,10 @@
 
         @role('notaire')
             <div class="titre-groupe">{{ __('messages.personnel') }}</div>
-            <a href="#">{{ __('messages.personnel') }}</a>
-            <a href="#">{{ __('messages.absences') }}</a>
-            <a href="#">{{ __('messages.paie') }}</a>
-            <a href="#">{{ __('messages.comptes') }}</a>
+            <a href="{{ route('employes.index') }}" class="{{ request()->is('employes*') ? 'active' : '' }}">{{ __('messages.personnel') }}</a>
+            <a href="{{ route('absences.index') }}" class="{{ request()->is('absences*') ? 'active' : '' }}">{{ __('messages.absences') }}</a>
+            <a href="{{ route('fiches-paie.index') }}" class="{{ request()->is('paie*') ? 'active' : '' }}">{{ __('messages.paie') }}</a>
+            <a href="{{ route('comptes.index') }}" class="{{ request()->is('comptes*') ? 'active' : '' }}">{{ __('messages.comptes') }}</a>
         @endrole
 
         @role('client')

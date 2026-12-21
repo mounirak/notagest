@@ -91,6 +91,9 @@ Route::middleware('auth')->group(function () {
         ->name('consommables.movement');
 });
 
+// ===== NOTAIRE + SECRÉTAIRE =====
+// modules des autres membres : clients, dossiers, participations (Mounir),
+// paiements (Doha). Pièces et actes (Marieme) sont plus haut avec role:notaire|secretaire.
 Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
     Route::patch('clients/{client}/deactivate', [ClientController::class, 'deactivate'])->name('clients.deactivate');
     Route::resource('clients', ClientController::class);
@@ -128,6 +131,16 @@ Route::middleware(['auth', 'role:client'])->group(function () {
 });
 
 Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
+
+// ===== NOTAIRE SEULEMENT (Abdelhadi) : personnel, absences, paie, comptes =====
+// un autre rôle reçoit une erreur 403
+Route::middleware(['auth', 'role:notaire'])->group(function () {
+    // pages provisoires, remplacées par les contrôleurs dans les tâches suivantes
+    Route::view('/employes', 'bientot')->name('employes.index');
+    Route::view('/absences', 'bientot')->name('absences.index');
+    Route::view('/paie', 'bientot')->name('fiches-paie.index');
+    Route::view('/comptes', 'bientot')->name('comptes.index');
+});
 
 
 
