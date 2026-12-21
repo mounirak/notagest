@@ -34,10 +34,10 @@ class LocalizedPdf
 
     private function shape(Arabic $arabic, string $line, int $lineLength): string
     {
-        // Keep a number and its Latin currency code together during visual bidi reordering.
+        // Preserve the internal order of Arabic-Indic numbers and Latin currency amounts.
         $amounts = [];
         $codepoint = 0xE000;
-        $protected = preg_replace_callback('/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)*\h+[A-Z]{3}(?![\p{L}\p{N}])/u',
+        $protected = preg_replace_callback('/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)*\h+[A-Z]{3}(?![\p{L}\p{N}])|[٠-٩۰-۹]+(?:[.,٬٫\/-][٠-٩۰-۹]+)*/u',
             static function (array $match) use ($line, &$amounts, &$codepoint): string {
                 do {
                     $marker = mb_chr($codepoint++);
