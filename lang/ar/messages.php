@@ -150,4 +150,19 @@ return [
     'ligne_supprimee' => 'تم حذف السطر.',
     'fiche_validee' => 'تمت المصادقة على الكشف.',
     'fiche_payee' => 'تم تسجيل الأداء.',
+
+    // الحسابات (Abdelhadi)
+    'creer_compte' => 'إنشاء حساب',
+    'role' => 'الدور',
+    'langue' => 'اللغة',
+    'compte_actif' => 'نشط',
+    'compte_inactif' => 'معطل',
+    'activer' => 'تفعيل',
+    'desactiver' => 'تعطيل',
+    'fiche_client' => 'ملف الزبون',
+    'fiche_client_aide' => 'فقط لحساب زبون: اختر ملفه (الزبناء بدون حساب).',
+    'invitation_explication' => 'سيتم إرسال رابط لاختيار كلمة المرور عبر البريد الإلكتروني.',
+    'compte_cree' => 'تم إنشاء الحساب وإرسال الدعوة.',
+    'compte_modifie' => 'تم تحديث الحساب.',
+    'pas_soi_meme' => 'لا يمكنك تعطيل حسابك الخاص.',
 ];
