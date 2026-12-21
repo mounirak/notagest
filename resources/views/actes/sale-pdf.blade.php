@@ -6,6 +6,10 @@
         \App\Models\Acte::VALIDATED => 'validated_notice',
         \App\Models\Acte::SIGNED => 'signed_notice',
     };
+    $signatureColumns = ['sellers' => 'seller_signatures', 'buyers' => 'buyer_signatures'];
+    if (!empty($signatureUri)) {
+        $signatureColumns['notary'] = 'notary_signature';
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $pdfLocale }}">
@@ -43,10 +47,9 @@
         .body { overflow-wrap: break-word; }
         .signatures { page-break-inside: avoid; }
         .signatures table { width: 100%; border-collapse: collapse; }
-        .signatures td { width: 48%; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
+        .signatures td { width: {{ !empty($signatureUri) ? '33.33%' : '50%' }}; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
         .sign-line { border-bottom: 1px solid #b6a4a8; height: 11mm; margin-bottom: 2mm; }
-        .notary-signature { page-break-inside: avoid; }
-        .notary-signature img { max-width: 62mm; max-height: 23mm; }
+        .notary-signature img { max-width: 42mm; max-height: 16mm; }
     </style>
 </head>
 <body>
@@ -110,9 +113,16 @@
     <div class="body">{{ $pdfText($documentBody ?? $acte->body) }}</div>
 
     <div class="signatures">
-        <h2>{{ $pdfText($label('signatures')) }}</h2>
+        <h2>{{ $pdfText($label(!empty($signatureUri) ? 'signature_block' : 'signatures')) }}</h2>
         <table><tr>
-            @foreach($rtl ? ['buyers' => 'buyer_signatures', 'sellers' => 'seller_signatures'] : ['sellers' => 'seller_signatures', 'buyers' => 'buyer_signatures'] as $group => $role)
+            @foreach($rtl ? array_reverse($signatureColumns, true) : $signatureColumns as $group => $role)
+                @if($group === 'notary')
+                    <td class="notary-signature">
+                        <strong>{{ $pdfText($label($role), 31) }}</strong>
+                        <div><img src="{{ $signatureUri }}" alt=""></div>
+                    </td>
+                    @continue
+                @endif
                 <td>
                     @unless($acte->signed_on)
                         <div class="sign-line"></div>
@@ -127,11 +137,5 @@
             @endforeach
         </tr></table>
     </div>
-    @if(!empty($signatureUri))
-        <div class="notary-signature">
-            <h2>{{ $pdfText($label('notary_signature')) }}</h2>
-            <img src="{{ $signatureUri }}" alt="">
-        </div>
-    @endif
 </body>
 </html>

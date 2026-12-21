@@ -113,6 +113,7 @@ class SaleDeedPdfTest extends TestCase
                 ->assertOk()->assertHeader('Content-Type', 'application/pdf');
             $this->assertStringStartsWith('%PDF-', $response->getContent());
             $this->assertStringContainsString('/Subtype /Image', $response->getContent());
+            $this->assertSame(1, preg_match_all('/\\/Type\\s*\\/Page\\b/', $response->getContent()));
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
             $viewData = [
                 'acte' => $acte->fresh(),
@@ -123,6 +124,10 @@ class SaleDeedPdfTest extends TestCase
             $html = view('actes.sale-pdf', $viewData)->render();
             $this->assertStringContainsString(__('sale_deeds.signatures', [], $locale), $html);
             $this->assertStringNotContainsString('class="sign-line"', $html);
+            $withSignature = view('actes.sale-pdf', $viewData + [
+                'signatureUri' => $acte->fresh()->signatureImage->dataUri(),
+            ])->render();
+            $this->assertMatchesRegularExpression('/<div class="signatures">.*?<tr>(?:(?!<\/tr>).)*<td class="notary-signature">/s', $withSignature);
             $draftHtml = view('actes.sale-pdf', ['acte' => $regularDraft->fresh()] + $viewData)->render();
             $this->assertStringContainsString(__('sale_deeds.signatures', [], $locale), $draftHtml);
             $this->assertStringContainsString('class="sign-line"', $draftHtml);
