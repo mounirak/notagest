@@ -7,9 +7,9 @@
     <p id="sale-summary-message" role="status" hidden></p>
     <div id="sale-summary-fields" hidden>
     <dl class="row mb-0">
-        @foreach(['reference' => 'case_ref', 'notary' => 'notary', 'subject' => 'subject', 'sellers' => 'sellers', 'buyers' => 'buyers'] as $field => $label)
-            <dt class="col-sm-4">{{ __('sale_deeds.'.$label) }}</dt>
-            <dd class="col-sm-8 text-break"><bdi data-sale-value="{{ $field }}"></bdi></dd>
+        @foreach(['reference' => 'case_ref', 'notary' => 'notary', 'subject' => 'deed_subject', 'sellers' => 'sellers', 'buyers' => 'buyers', 'other_parties' => 'case_parties'] as $field => $label)
+            <dt class="col-sm-4" data-summary-label="{{ $field }}">{{ __('sale_deeds.'.$label) }}</dt>
+            <dd class="col-sm-8 text-break" data-summary-content="{{ $field }}"><bdi data-sale-value="{{ $field }}"></bdi></dd>
         @endforeach
     </dl>
     </div>
@@ -17,6 +17,7 @@
 <script>
     (() => {
         const select = document.getElementById('dossier_id');
+        const type = document.getElementById('deed_type');
         const summary = document.getElementById('sale-summary');
         const fields = document.getElementById('sale-summary-fields');
         const message = document.getElementById('sale-summary-message');
@@ -49,6 +50,10 @@
                 fields.querySelectorAll('[data-sale-value]').forEach((value) => {
                     const content = data[value.dataset.saleValue];
                     value.textContent = Array.isArray(content) ? content.join(' · ') : content;
+                    const hidden = Array.isArray(content) && content.length === 0;
+                    for (const element of fields.querySelectorAll(`[data-summary-label="${value.dataset.saleValue}"], [data-summary-content="${value.dataset.saleValue}"]`)) {
+                        element.classList.toggle('d-none', hidden);
+                    }
                 });
                 fields.hidden = false;
             } catch (error) {
@@ -59,6 +64,20 @@
         }
 
         select.addEventListener('change', showSale);
-        showSale();
+        function filterCases() {
+            if (type) {
+                for (const option of select.options) {
+                    if (!option.value) continue;
+                    option.disabled = option.hidden = option.dataset.type !== type.value;
+                    if (option.disabled && option.selected) select.value = '';
+                }
+                const placeholder = select.options[0];
+                const hasMatchingCase = Array.from(select.options).some(option => option.value && !option.disabled);
+                placeholder.textContent = type.value && !hasMatchingCase ? placeholder.dataset.empty : placeholder.dataset.placeholder;
+            }
+            showSale();
+        }
+        type?.addEventListener('change', filterCases);
+        filterCases();
     })();
 </script>

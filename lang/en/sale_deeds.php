@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'new_structured' => 'New deed',
+    'deed_type' => 'Deed type',
+    'choose_type' => 'Choose a type',
+    'structured_help' => 'Choose a deed type and a matching case file, then enter the deed text.',
+    'type_mismatch' => 'The case file must match the selected deed type.',
+    'case_parties_required' => 'The case file must contain at least one party.',
+    'case_parties' => 'Parties to the case',
+    'deed_subject' => 'Subject of the deed',
+    'deed_content' => 'Deed text',
+    'party_signatures' => 'Party signature(s)',
+    'prepare_deed' => 'Prepare the deed PDF',
+    'no_matching_case' => 'No open case file for this type',
+    'types' => [
+        'vente' => 'Sale deed',
+        'donation' => 'Deed of gift',
+        'succession' => 'Succession deed',
+        'constitution' => 'Company incorporation deed',
+        'procuration' => 'Power of attorney',
+    ],
     'signature_block' => 'Signatures',
     'notary_signature' => 'Notary signature',
     'translations' => 'Translation',

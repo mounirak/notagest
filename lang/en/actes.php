@@ -14,7 +14,7 @@ return [
     'signature_image' => 'Notary signature image',
     'signature_image_help' => 'PNG or JPG, up to 2 MB. The PDF copy displays the image once the physical signature is recorded.',
     'signature_image_error' => 'Choose a valid PNG or JPG image up to 2 MB.',
-    'signature_image_pdf_required' => 'A signature image is available for sale deeds with a PDF.',
+    'signature_image_pdf_required' => 'A signature image is available for deeds with a PDF.',
     'heading' => 'Deeds',
     'new' => 'New draft',
     'edit' => 'Edit draft',

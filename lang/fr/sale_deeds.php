@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'new_structured' => 'Nouvel acte',
+    'deed_type' => 'Type d’acte',
+    'choose_type' => 'Choisir un type',
+    'structured_help' => 'Choisissez un type d’acte et un dossier correspondant, puis saisissez le texte de l’acte.',
+    'type_mismatch' => 'Le type du dossier doit correspondre au type d’acte choisi.',
+    'case_parties_required' => 'Le dossier doit contenir au moins une partie.',
+    'case_parties' => 'Parties au dossier',
+    'deed_subject' => 'Objet de l’acte',
+    'deed_content' => 'Texte de l’acte',
+    'party_signatures' => 'Signature(s) des parties',
+    'prepare_deed' => 'Préparer le PDF de l’acte',
+    'no_matching_case' => 'Aucun dossier ouvert pour ce type',
+    'types' => [
+        'vente' => 'Acte de vente',
+        'donation' => 'Acte de donation',
+        'succession' => 'Acte de succession',
+        'constitution' => 'Acte de constitution de société',
+        'procuration' => 'Procuration',
+    ],
     'signature_block' => 'Signatures',
     'notary_signature' => 'Signature du notaire',
     'translations' => 'Traduction',

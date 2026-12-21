@@ -11,8 +11,9 @@ class SaleDeedPdf
 
     public function response(Acte $acte, string $locale): Response
     {
-        $filename = 'acte-de-vente-'.$acte->id.'-'.$locale.'.pdf';
         $sale = $acte->sale_snapshot;
+        $type = $sale['type'] ?? 'vente';
+        $filename = 'acte-'.$type.'-'.$acte->id.'-'.$locale.'.pdf';
         $translation = $sale['translations'][$locale] ?? [];
         foreach (['subject', 'notary'] as $field) {
             $sale[$field] = $translation[$field] ?? $sale[$field];

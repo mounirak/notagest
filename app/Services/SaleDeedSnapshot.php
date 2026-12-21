@@ -11,17 +11,17 @@ class SaleDeedSnapshot
 {
     public function capture(Dossier $dossier): array
     {
-        if ($dossier->type !== 'vente') {
-            throw ValidationException::withMessages(['dossier_id' => __('sale_deeds.sale_case_required')]);
+        if (! in_array($dossier->type, Dossier::TYPES, true)) {
+            throw ValidationException::withMessages(['dossier_id' => __('sale_deeds.type_mismatch')]);
         }
 
         $parties = $dossier->participations()->with('client')->orderBy('id')->get()
-            ->map(function (Participation $participation) {
+            ->map(function (Participation $participation) use ($dossier) {
                 $client = $participation->client;
                 $company = $client->type === 'morale';
 
                 return [
-                    'group' => $this->group($participation->qualite),
+                    'group' => $dossier->type === 'vente' ? $this->group($participation->qualite) : 'other',
                     'role' => $participation->qualite,
                     'name' => $client->display_name,
                     'id_label' => $company ? 'ICE' : 'CIN',
@@ -31,16 +31,20 @@ class SaleDeedSnapshot
                 ];
             })->groupBy('group');
 
-        if (! $parties->has('seller') || ! $parties->has('buyer')) {
+        if ($parties->isEmpty()) {
+            throw ValidationException::withMessages(['dossier_id' => __('sale_deeds.case_parties_required')]);
+        }
+        if ($dossier->type === 'vente' && (! $parties->has('seller') || ! $parties->has('buyer'))) {
             throw ValidationException::withMessages(['dossier_id' => __('sale_deeds.parties_required')]);
         }
 
         return [
+            'type' => $dossier->type,
             'reference' => $dossier->reference,
             'subject' => $dossier->objet,
             'notary' => $dossier->notaire->name,
-            'sellers' => $parties->get('seller')->all(),
-            'buyers' => $parties->get('buyer')->all(),
+            'sellers' => $parties->get('seller', collect())->all(),
+            'buyers' => $parties->get('buyer', collect())->all(),
             'other_parties' => $parties->get('other', collect())->all(),
         ];
     }

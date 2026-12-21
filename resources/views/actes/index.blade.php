@@ -6,7 +6,7 @@
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-outline-secondary" href="{{ route('templates.index') }}">{{ __('templates.list') }}</a>
             <a class="btn btn-rouge" href="{{ route('actes.create') }}">{{ __('actes.new') }}</a>
-            <a class="btn btn-rouge" href="{{ route('actes.create', ['vente' => 1]) }}">{{ __('sale_deeds.new') }}</a>
+            <a class="btn btn-rouge" href="{{ route('actes.create', ['structure' => 1]) }}">{{ __('sale_deeds.new_structured') }}</a>
         </div>
     </div>
 
@@ -19,11 +19,11 @@
             <div class="text-muted"><bdi>{{ $acte->dossier->reference }}</bdi> · {{ strtoupper($acte->locale) }}</div>
             @if($acte->sale_snapshot !== null)
                 @include('actes.pdf-links')
-            @elseif($acte->dossier->type === 'vente' && $acte->status === \App\Models\Acte::DRAFT)
+            @elseif(in_array($acte->dossier->type, \App\Models\Dossier::TYPES, true) && $acte->status === \App\Models\Acte::DRAFT)
                 @can('update', $acte->dossier)
                     <div class="mt-2">
                         <a class="btn btn-outline-secondary" href="{{ route('actes.edit', ['acte' => $acte, 'preparer_pdf' => 1]) }}">
-                            {{ __('sale_deeds.prepare') }}
+                            {{ __($acte->dossier->type === 'vente' ? 'sale_deeds.prepare' : 'sale_deeds.prepare_deed') }}
                         </a>
                     </div>
                 @endcan

@@ -6,7 +6,11 @@
         \App\Models\Acte::VALIDATED => 'validated_notice',
         \App\Models\Acte::SIGNED => 'signed_notice',
     };
-    $signatureColumns = ['sellers' => 'seller_signatures', 'buyers' => 'buyer_signatures'];
+    $isSale = ($sale['type'] ?? 'vente') === 'vente';
+    $title = $isSale ? 'title' : 'types.'.$sale['type'];
+    $signatureColumns = $isSale
+        ? ['sellers' => 'seller_signatures', 'buyers' => 'buyer_signatures']
+        : ['other_parties' => 'party_signatures'];
     if (!empty($signatureUri)) {
         $signatureColumns['notary'] = 'notary_signature';
     }
@@ -15,7 +19,7 @@
 <html lang="{{ $pdfLocale }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $label('title') }}</title>
+    <title>{{ $label($title) }}</title>
     <style>
         @page { margin: 17mm 22mm 18mm; }
         body {
@@ -47,14 +51,14 @@
         .body { overflow-wrap: break-word; }
         .signatures { page-break-inside: avoid; }
         .signatures table { width: 100%; border-collapse: collapse; }
-        .signatures td { width: {{ !empty($signatureUri) ? '33.33%' : '50%' }}; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
+        .signatures td { width: {{ 100 / count($signatureColumns) }}%; padding: 1.5mm; vertical-align: top; text-align: {{ $rtl ? 'right' : 'left' }}; }
         .sign-line { border-bottom: 1px solid #b6a4a8; height: 11mm; margin-bottom: 2mm; }
         .notary-signature img { max-width: 42mm; max-height: 16mm; }
     </style>
 </head>
 <body>
     <div class="brand">NotaGest</div>
-    <h1>{{ $pdfText($label('title')) }}</h1>
+    <h1>{{ $pdfText($label($title)) }}</h1>
     <p class="subtitle">{{ $pdfText($documentTitle ?? $acte->title) }}</p>
 
     <table class="meta">
@@ -77,7 +81,7 @@
 
     @foreach(['sellers', 'buyers', 'other_parties'] as $group)
         @if($sale[$group])
-            <h2>{{ $pdfText($label($group)) }}</h2>
+            <h2>{{ $pdfText($label(!$isSale && $group === 'other_parties' ? 'case_parties' : $group)) }}</h2>
             @foreach($sale[$group] as $party)
                 <div class="party">
                     <p><strong>{{ $pdfText($party['name']) }}</strong>@if($group === 'other_parties') · {{ $pdfText($party['role']) }}@endif</p>
@@ -106,10 +110,10 @@
         @endif
     @endforeach
 
-    <h2>{{ $pdfText($label('subject')) }}</h2>
+    <h2>{{ $pdfText($label($isSale ? 'subject' : 'deed_subject')) }}</h2>
     <div class="body">{{ $pdfText($sale['subject']) }}</div>
 
-    <h2>{{ $pdfText($label('terms')) }}</h2>
+    <h2>{{ $pdfText($label($isSale ? 'terms' : 'deed_content')) }}</h2>
     <div class="body">{{ $pdfText($documentBody ?? $acte->body) }}</div>
 
     <div class="signatures">

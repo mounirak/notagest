@@ -14,7 +14,7 @@ return [
     'signature_image' => 'Image de signature du notaire',
     'signature_image_help' => 'PNG ou JPG, 2 Mo maximum. La copie du PDF affiche cette image après enregistrement de la signature papier.',
     'signature_image_error' => 'Choisissez une image PNG ou JPG valide de 2 Mo maximum.',
-    'signature_image_pdf_required' => 'L’image de signature est disponible pour les actes de vente avec PDF.',
+    'signature_image_pdf_required' => 'L’image de signature est disponible pour les actes disposant d’un PDF.',
     'heading' => 'Actes',
     'new' => 'Nouveau brouillon',
     'edit' => 'Modifier le brouillon',

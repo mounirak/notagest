@@ -17,6 +17,44 @@ class SaleDeedPdfTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_other_case_types_have_a_structured_deed_and_localized_pdf(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $notary = User::role('notaire')->firstOrFail();
+        $client = User::role('client')->firstOrFail();
+        $party = Client::create(['type' => 'physique', 'nom' => 'Partie fictive', 'user_id' => $client->id]);
+        $this->actingAs(User::role('secretaire')->firstOrFail())
+            ->get(route('actes.create', ['structure' => 1]))->assertOk()->assertSee('Type d’acte')
+            ->assertSee('Acte de donation')->assertSee('Acte de succession')
+            ->assertSee('Acte de constitution de société')->assertSee('Procuration');
+
+        foreach (['donation', 'succession', 'constitution', 'procuration'] as $type) {
+            $dossier = Dossier::create([
+                'reference' => 'DOC-'.$type, 'type' => $type, 'objet' => 'Objet fictif',
+                'ouvert_le' => today(), 'notaire_id' => $notary->id,
+            ]);
+            $dossier->participations()->create(['client_id' => $party->id, 'qualite' => 'Partie intéressée']);
+            $data = ['dossier_id' => $dossier->id, 'title' => 'Texte de démonstration', 'locale' => 'fr', 'body' => 'Texte fictif.'];
+            $this->post(route('actes.store'), $data + ['deed_type' => 'vente'])->assertSessionHasErrors('dossier_id');
+            $this->post(route('actes.store'), $data + ['deed_type' => $type])->assertRedirect();
+            $acte = $dossier->actes()->sole();
+            $this->assertSame($type, $acte->sale_snapshot['type']);
+            $this->assertSame('Partie intéressée', $acte->sale_snapshot['other_parties'][0]['role']);
+
+            foreach (['fr', 'en', 'ar'] as $locale) {
+                $this->get(route('actes.pdf', [$acte, $locale]))->assertOk()
+                    ->assertHeader('Content-Type', 'application/pdf')
+                    ->assertHeader('Content-Disposition', 'inline; filename="acte-'.$type.'-'.$acte->id.'-'.$locale.'.pdf"');
+            }
+        }
+
+        $this->actingAs($notary)->post(route('actes.validate', $acte), ['revision' => 1])->assertRedirect();
+        $this->post(route('actes.sign', $acte), ['revision' => 2, 'signed_on' => today()->toDateString()])->assertRedirect();
+        $this->put(route('actes.publication.update', $acte), ['recipients' => [$client->id]])->assertRedirect();
+        $this->actingAs($client)->get(route('actes.published.pdf', [$acte, 'ar']))->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
+
     public function test_sale_pdf_uses_saved_parties_in_all_languages_and_stays_private(): void
     {
         $this->seed(RoleSeeder::class);

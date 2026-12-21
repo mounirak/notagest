@@ -14,7 +14,7 @@ return [
     'signature_image' => 'صورة توقيع الموثق',
     'signature_image_help' => 'صورة PNG أو JPG بحجم لا يتجاوز ٢ ميغابايت. تظهر الصورة في نسخة PDF بعد تسجيل التوقيع الورقي.',
     'signature_image_error' => 'اختر صورة PNG أو JPG صالحة بحجم لا يتجاوز ٢ ميغابايت.',
-    'signature_image_pdf_required' => 'صورة التوقيع متاحة لعقود البيع التي تتوفر لها نسخة PDF.',
+    'signature_image_pdf_required' => 'صورة التوقيع متاحة للعقود التي تتوفر لها نسخة PDF.',
     'heading' => 'العقود',
     'new' => 'مسودة جديدة',
     'edit' => 'تعديل المسودة',

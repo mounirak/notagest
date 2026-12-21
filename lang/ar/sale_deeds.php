@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'new_structured' => 'عقد جديد',
+    'deed_type' => 'نوع العقد',
+    'choose_type' => 'اختر النوع',
+    'structured_help' => 'اختر نوع العقد والملف المطابق، ثم أدخل نص العقد.',
+    'type_mismatch' => 'يجب أن يتطابق نوع الملف مع نوع العقد المحدد.',
+    'case_parties_required' => 'يجب أن يحتوي الملف على طرف واحد على الأقل.',
+    'case_parties' => 'أطراف الملف',
+    'deed_subject' => 'موضوع العقد',
+    'deed_content' => 'نص العقد',
+    'party_signatures' => 'توقيعات الأطراف',
+    'prepare_deed' => 'إعداد وثيقة العقد',
+    'no_matching_case' => 'لا يوجد ملف مفتوح من هذا النوع',
+    'types' => [
+        'vente' => 'عقد البيع',
+        'donation' => 'عقد الهبة',
+        'succession' => 'عقد الإراثة',
+        'constitution' => 'عقد تأسيس شركة',
+        'procuration' => 'وكالة',
+    ],
     'signature_block' => 'التوقيعات',
     'notary_signature' => 'توقيع الموثق',
     'translations' => 'الترجمة',

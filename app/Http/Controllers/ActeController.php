@@ -31,11 +31,12 @@ class ActeController extends Controller
         $acte = new Acte($template?->only(['title', 'locale', 'body']) ?? []);
         $templates = ActTemplate::orderBy('title')->get(['id', 'title', 'locale']);
         $saleMode = $request->boolean('vente');
+        $structured = $saleMode || $request->boolean('structure');
         $dossiers = Dossier::whereIn('statut', ['ouvert', 'en_cours'])
             ->when($saleMode, fn ($query) => $query->where('type', 'vente'))
             ->orderBy('reference')->get();
 
-        return view('actes.form', compact('acte', 'template', 'templates', 'dossiers', 'saleMode'));
+        return view('actes.form', compact('acte', 'template', 'templates', 'dossiers', 'saleMode', 'structured'));
     }
 
     public function store(Request $request, SaleDeedSnapshot $sales)
@@ -44,17 +45,22 @@ class ActeController extends Controller
             'dossier_id' => ['required', 'integer', 'exists:dossiers,id'],
             'template_id' => ['nullable', 'integer', 'exists:act_templates,id'],
             'sale_mode' => ['sometimes', 'boolean'],
+            'deed_type' => ['sometimes', 'required', Rule::in(Dossier::TYPES)],
         ]);
 
         $acte = DB::transaction(function () use ($data, $request, $sales) {
             $dossier = Dossier::query()->lockForUpdate()->findOrFail($data['dossier_id']);
             Gate::authorize('update', $dossier);
+            $type = $data['deed_type'] ?? ($request->boolean('sale_mode') ? 'vente' : null);
+            if ($type !== null && $dossier->type !== $type) {
+                throw ValidationException::withMessages(['dossier_id' => __('sale_deeds.type_mismatch')]);
+            }
 
             $acte = new Acte($data);
             $acte->dossier()->associate($dossier);
             $acte->act_template_id = $data['template_id'] ?? null;
             $acte->created_by = $request->user()->id;
-            if ($request->boolean('sale_mode')) {
+            if ($type !== null) {
                 $acte->sale_snapshot = $sales->capture($dossier);
             }
             $acte->save();
@@ -76,6 +82,7 @@ class ActeController extends Controller
             'notary' => $snapshot['notary'],
             'sellers' => array_column($snapshot['sellers'], 'name'),
             'buyers' => array_column($snapshot['buyers'], 'name'),
+            'other_parties' => array_map(fn ($party) => $party['name'].' · '.$party['role'], $snapshot['other_parties']),
         ])->header('Cache-Control', 'private, no-store');
     }
 
@@ -112,6 +119,9 @@ class ActeController extends Controller
             if ($request->boolean('refresh_sale')) {
                 $snapshot = $sales->capture($dossier);
                 $previous = $locked->sale_snapshot ?? [];
+                if ($previous !== []) {
+                    $previous['type'] ??= 'vente';
+                }
                 if ($snapshot == collect($previous)->except('translations')->all()) {
                     $snapshot['translations'] = $previous['translations'] ?? [];
                 }
