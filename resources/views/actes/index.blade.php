@@ -5,7 +5,6 @@
         <h1 class="h3 mb-0">{{ __('actes.heading') }}</h1>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-outline-secondary" href="{{ route('templates.index') }}">{{ __('templates.list') }}</a>
-            <a class="btn btn-rouge" href="{{ route('actes.create') }}">{{ __('actes.new') }}</a>
             <a class="btn btn-rouge" href="{{ route('actes.create', ['structure' => 1]) }}">{{ __('sale_deeds.new_structured') }}</a>
         </div>
     </div>

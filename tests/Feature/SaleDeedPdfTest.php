@@ -23,8 +23,11 @@ class SaleDeedPdfTest extends TestCase
         $notary = User::role('notaire')->firstOrFail();
         $client = User::role('client')->firstOrFail();
         $party = Client::create(['type' => 'physique', 'nom' => 'Partie fictive', 'user_id' => $client->id]);
-        $this->actingAs(User::role('secretaire')->firstOrFail())
-            ->get(route('actes.create', ['structure' => 1]))->assertOk()->assertSee('Type d’acte')
+        $this->actingAs(User::role('secretaire')->firstOrFail());
+        $this->get(route('actes.index'))->assertOk()
+            ->assertSee('href="'.route('actes.create', ['structure' => 1]).'"', false)
+            ->assertDontSee('href="'.route('actes.create').'"', false);
+        $this->get(route('actes.create', ['structure' => 1]))->assertOk()->assertSee('Type d’acte')
             ->assertSee('Acte de donation')->assertSee('Acte de succession')
             ->assertSee('Acte de constitution de société')->assertSee('Procuration');
 
