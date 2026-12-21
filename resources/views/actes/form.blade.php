@@ -35,6 +35,17 @@
             @if($acte->exists)
                 @method('PUT')
                 <input type="hidden" name="revision" value="{{ old('revision', $acte->revision) }}">
+                @if($acte->dossier->type === 'vente')
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" name="refresh_sale" value="1"
+                               @checked(old('refresh_sale', request()->boolean('preparer_pdf')))>
+                        {{ __($acte->sale_snapshot === null ? 'sale_deeds.prepare' : 'sale_deeds.refresh') }}
+                    </label>
+                    <p class="form-text mb-3">
+                        {{ __('sale_deeds.form_help') }}
+                        <a href="{{ route('dossiers.show', $acte->dossier) }}" target="_blank" rel="noopener">{{ __('sale_deeds.open_case') }}</a>
+                    </p>
+                @endif
             @else
                 <input type="hidden" name="template_id" value="{{ old('template_id', $template?->id) }}">
                 @if($saleMode)
@@ -70,12 +81,6 @@
             </select>
             <label class="form-label mt-3" for="body">{{ __('actes.fields.body') }}</label>
             <textarea class="form-control" id="body" name="body" dir="auto" required rows="12" maxlength="15000">{{ old('body', $acte->body) }}</textarea>
-            @if($acte->sale_snapshot !== null)
-                <label class="form-check mt-3">
-                    <input class="form-check-input" type="checkbox" name="refresh_sale" value="1" @checked(old('refresh_sale'))>
-                    {{ __('sale_deeds.refresh') }}
-                </label>
-            @endif
             <div class="mt-4"><button class="btn btn-rouge">{{ __('actes.save') }}</button></div>
         </form>
     @endif

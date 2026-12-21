@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'prepare' => 'Prepare the sale PDF',
     'case_details' => 'Case details used in the PDF',
     'open_case' => 'Open case file',
     'preview_error' => 'Could not load the case details. Try again.',

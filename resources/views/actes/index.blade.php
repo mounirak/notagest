@@ -17,6 +17,17 @@
                 <span>{{ __('actes.statuses.'.$acte->status) }}</span>
             </div>
             <div class="text-muted"><bdi>{{ $acte->dossier->reference }}</bdi> · {{ strtoupper($acte->locale) }}</div>
+            @if($acte->sale_snapshot !== null)
+                @include('actes.pdf-links')
+            @elseif($acte->dossier->type === 'vente' && $acte->status === \App\Models\Acte::DRAFT)
+                @can('update', $acte->dossier)
+                    <div class="mt-2">
+                        <a class="btn btn-outline-secondary" href="{{ route('actes.edit', ['acte' => $acte, 'preparer_pdf' => 1]) }}">
+                            {{ __('sale_deeds.prepare') }}
+                        </a>
+                    </div>
+                @endcan
+            @endif
         </article>
     @empty
         <p>{{ __('actes.empty') }}</p>

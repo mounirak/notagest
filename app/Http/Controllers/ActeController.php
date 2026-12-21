@@ -104,7 +104,7 @@ class ActeController extends Controller
         ]);
         $this->change($acte, $data['revision'], Acte::DRAFT, function (Acte $locked, Dossier $dossier) use ($data, $request, $sales) {
             $locked->fill($data);
-            if ($locked->sale_snapshot !== null && $request->boolean('refresh_sale')) {
+            if ($request->boolean('refresh_sale')) {
                 $locked->sale_snapshot = $sales->capture($dossier);
             }
         });

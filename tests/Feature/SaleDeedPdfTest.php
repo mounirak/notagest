@@ -57,6 +57,16 @@ class SaleDeedPdfTest extends TestCase
         $this->assertSame('Vendeur fictif', $acte->sale_snapshot['sellers'][0]['name']);
         $this->assertSame('شركة تجريبية', $acte->sale_snapshot['buyers'][0]['name']);
         $this->get(route('actes.show', $acte))->assertOk()->assertSee('PDF');
+        $this->get(route('actes.index'))->assertOk()
+            ->assertSee(route('actes.pdf', [$acte, 'fr']));
+
+        $this->post(route('actes.store'), ['sale_mode' => 0] + $data)->assertRedirect();
+        $regularDraft = Acte::latest('id')->firstOrFail();
+        $this->assertNull($regularDraft->sale_snapshot);
+        $this->get(route('actes.index'))->assertSee('Préparer le PDF de vente');
+        $this->put(route('actes.update', $regularDraft), $data + ['revision' => 1, 'refresh_sale' => 1])
+            ->assertRedirect(route('actes.show', $regularDraft));
+        $this->assertSame('VENTE-PDF-TEST', $regularDraft->fresh()->sale_snapshot['reference']);
 
         $seller->update(['nom' => 'Vendeur mis à jour']);
         $this->put(route('actes.update', $acte), $data + ['revision' => 1, 'refresh_sale' => 1])

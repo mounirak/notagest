@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'prepare' => 'Préparer le PDF de vente',
     'case_details' => 'Données reprises dans le PDF',
     'open_case' => 'Ouvrir le dossier',
     'preview_error' => 'Impossible de charger les données du dossier. Réessayez.',
