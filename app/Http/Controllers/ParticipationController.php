@@ -34,8 +34,13 @@ class ParticipationController extends Controller
             $dossier = Dossier::whereKey($dossier->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('update', $dossier);
             $participation = $dossier->participations()->whereKey($participation->id)->lockForUpdate()->firstOrFail();
-            if ($participation->client_id != $request->client_id && ! Client::whereKey($request->client_id)->where('is_active', true)->lockForUpdate()->first()) {
-                throw ValidationException::withMessages(['client_id' => __('dossiers_ui.exists')]);
+            if ($participation->client_id != $request->client_id) {
+                if ($participation->documentRequests()->exists()) {
+                    throw ValidationException::withMessages(['client_id' => __('document_requests.party_has_requests')]);
+                }
+                if (! Client::whereKey($request->client_id)->where('is_active', true)->lockForUpdate()->first()) {
+                    throw ValidationException::withMessages(['client_id' => __('dossiers_ui.exists')]);
+                }
             }
 
             $participation->update($request->validated());
@@ -53,6 +58,9 @@ class ParticipationController extends Controller
             $participation = $dossier->participations()->whereKey($participation->id)->lockForUpdate()->firstOrFail();
             if ($dossier->participations()->count() <= 1) {
                 throw ValidationException::withMessages(['participation' => __('dossiers_ui.one_party')]);
+            }
+            if ($participation->documentRequests()->exists()) {
+                throw ValidationException::withMessages(['participation' => __('document_requests.party_has_requests')]);
             }
 
             $participation->delete();
