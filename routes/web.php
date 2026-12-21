@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActeController;
+use App\Http\Controllers\ActePublicationController;
 use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ClientController;
@@ -57,6 +58,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/valider', [ActeController::class, 'validateDraft'])->name('validate');
         Route::post('/rouvrir', [ActeController::class, 'reopen'])->name('reopen');
         Route::post('/signer', [ActeController::class, 'sign'])->name('sign');
+        Route::get('/publication', [ActePublicationController::class, 'edit'])->name('publication.edit');
+        Route::put('/publication', [ActePublicationController::class, 'update'])->name('publication.update');
     });
 
     Route::resource('demandes-documents', DocumentRequestController::class)
@@ -67,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware([EnsureDocumentVersionsReady::class])->group(function () {
         Route::get('/mes-documents', [DocumentVersionController::class, 'index'])
             ->middleware('role:client')->name('document-versions.client-index');
+        Route::get('/mes-documents/actes/{acte}/pdf/{locale}', [ActePublicationController::class, 'pdf'])
+            ->whereNumber('acte')->whereIn('locale', ['fr', 'en', 'ar'])
+            ->middleware('role:client')->name('actes.published.pdf');
 
         Route::prefix('demandes-documents/{documentRequest}/versions')->name('document-versions.')->group(function () {
             Route::get('/', [DocumentVersionController::class, 'show'])

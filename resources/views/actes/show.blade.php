@@ -23,6 +23,11 @@
 
     @if($acte->sale_snapshot !== null)
         @include('actes.pdf-links')
+        @if($acte->hasSignedPdf() && auth()->user()->hasRole('notaire') && auth()->id() === (int) $acte->dossier->notaire_id)
+            <a class="btn btn-rouge mb-3" href="{{ route('actes.publication.edit', $acte) }}">
+                {{ __('acte_publications.heading') }}
+            </a>
+        @endif
         @if($canEdit && $acte->status === \App\Models\Acte::DRAFT)
             <div class="d-flex flex-wrap gap-2 my-3" aria-label="{{ __('sale_deeds.translations') }}">
                 @foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)
