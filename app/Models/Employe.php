@@ -38,6 +38,11 @@ class Employe extends Model
         return $this->hasMany(Absence::class);
     }
 
+    public function fichesPaie()
+    {
+        return $this->hasMany(FichePaie::class);
+    }
+
     // salaire applicable à une date (aujourd'hui par défaut)
     public function salaireA($date = null)
     {

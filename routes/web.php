@@ -10,6 +10,7 @@ use App\Http\Controllers\DocumentRequestController;
 use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\FichePaieController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
@@ -147,7 +148,15 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::resource('absences', AbsenceController::class)->only(['index', 'create', 'store']);
     Route::patch('absences/{absence}/accorder', [AbsenceController::class, 'accorder'])->name('absences.accorder');
     Route::patch('absences/{absence}/refuser', [AbsenceController::class, 'refuser'])->name('absences.refuser');
-    Route::view('/paie', 'bientot')->name('fiches-paie.index');
+    // paie (F15, F16) : adresse /paie, noms de route fiches-paie.*
+    Route::resource('paie', FichePaieController::class)
+        ->only(['index', 'create', 'store', 'show'])
+        ->names('fiches-paie')
+        ->parameters(['paie' => 'fichePaie']);
+    Route::post('paie/{fichePaie}/lignes', [FichePaieController::class, 'ajouterLigne'])->name('fiches-paie.lignes.store');
+    Route::delete('paie/{fichePaie}/lignes/{ligne}', [FichePaieController::class, 'supprimerLigne'])->name('fiches-paie.lignes.destroy');
+    Route::patch('paie/{fichePaie}/valider', [FichePaieController::class, 'valider'])->name('fiches-paie.valider');
+    Route::patch('paie/{fichePaie}/payer', [FichePaieController::class, 'payer'])->name('fiches-paie.payer');
     Route::view('/comptes', 'bientot')->name('comptes.index');
 });
 
