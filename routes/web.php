@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
@@ -142,7 +143,10 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::patch('employes/{employe}/sortie', [EmployeController::class, 'sortie'])->name('employes.sortie');
     Route::post('employes/{employe}/salaires', [EmployeController::class, 'ajouterSalaire'])->name('employes.salaires.store');
 
-    Route::view('/absences', 'bientot')->name('absences.index');
+    // absences et congés (F14)
+    Route::resource('absences', AbsenceController::class)->only(['index', 'create', 'store']);
+    Route::patch('absences/{absence}/accorder', [AbsenceController::class, 'accorder'])->name('absences.accorder');
+    Route::patch('absences/{absence}/refuser', [AbsenceController::class, 'refuser'])->name('absences.refuser');
     Route::view('/paie', 'bientot')->name('fiches-paie.index');
     Route::view('/comptes', 'bientot')->name('comptes.index');
 });

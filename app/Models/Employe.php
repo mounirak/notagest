@@ -33,6 +33,11 @@ class Employe extends Model
         return $this->hasMany(HistoriqueSalaire::class)->orderByDesc('date_effet');
     }
 
+    public function absences()
+    {
+        return $this->hasMany(Absence::class);
+    }
+
     // salaire applicable à une date (aujourd'hui par défaut)
     public function salaireA($date = null)
     {
