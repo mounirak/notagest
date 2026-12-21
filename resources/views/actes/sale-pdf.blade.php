@@ -107,18 +107,23 @@
     <h2>{{ $pdfText($label('terms')) }}</h2>
     <div class="body">{{ $pdfText($documentBody ?? $acte->body) }}</div>
 
-    @unless($acte->signed_on)
-        <div class="signatures">
-            <h2>{{ $pdfText($label('signatures')) }}</h2>
-            <table><tr>
-                @foreach($rtl ? ['buyer_signatures', 'seller_signatures'] : ['seller_signatures', 'buyer_signatures'] as $role)
-                    <td>
+    <div class="signatures">
+        <h2>{{ $pdfText($label('signatures')) }}</h2>
+        <table><tr>
+            @foreach($rtl ? ['buyers' => 'buyer_signatures', 'sellers' => 'seller_signatures'] : ['sellers' => 'seller_signatures', 'buyers' => 'buyer_signatures'] as $group => $role)
+                <td>
+                    @unless($acte->signed_on)
                         <div class="sign-line"></div>
-                        {{ $pdfText($label($role), 31) }}
-                    </td>
-                @endforeach
-            </tr></table>
-        </div>
-    @endunless
+                    @endunless
+                    <strong>{{ $pdfText($label($role), 31) }}</strong>
+                    @if($acte->signed_on)
+                        @foreach($sale[$group] as $party)
+                            <div>{{ $pdfText($party['name'], 33) }}</div>
+                        @endforeach
+                    @endif
+                </td>
+            @endforeach
+        </tr></table>
+    </div>
 </body>
 </html>

@@ -98,6 +98,18 @@ class SaleDeedPdfTest extends TestCase
                 ->assertOk()->assertHeader('Content-Type', 'application/pdf');
             $this->assertStringStartsWith('%PDF-', $response->getContent());
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $viewData = [
+                'acte' => $acte->fresh(),
+                'sale' => $acte->fresh()->sale_snapshot,
+                'pdfLocale' => $locale,
+                'pdfText' => fn (string $value) => $value,
+            ];
+            $html = view('actes.sale-pdf', $viewData)->render();
+            $this->assertStringContainsString(__('sale_deeds.signatures', [], $locale), $html);
+            $this->assertStringNotContainsString('class="sign-line"', $html);
+            $draftHtml = view('actes.sale-pdf', ['acte' => $regularDraft->fresh()] + $viewData)->render();
+            $this->assertStringContainsString(__('sale_deeds.signatures', [], $locale), $draftHtml);
+            $this->assertStringContainsString('class="sign-line"', $draftHtml);
         }
 
         $this->mock(LocalizedPdf::class, function ($mock) {
