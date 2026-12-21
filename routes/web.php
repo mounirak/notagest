@@ -14,6 +14,7 @@ use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NotarySignatureController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleDeedPdfController;
@@ -36,6 +37,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::prefix('profil/signature')->middleware('role:notaire')->name('profile.signature.')->group(function () {
+        Route::get('/', [NotarySignatureController::class, 'edit'])->name('edit');
+        Route::put('/', [NotarySignatureController::class, 'update'])->name('update');
+        Route::delete('/', [NotarySignatureController::class, 'destroy'])->name('destroy');
+    });
 
     Route::resource('modeles-actes', ActTemplateController::class)
         ->parameters(['modeles-actes' => 'template'])

@@ -1,6 +1,6 @@
 <div class="mt-3 mb-3">
     <label class="form-label" for="signature_image">{{ __('actes.signature_image') }}</label>
-    <input class="form-control" id="signature_image" name="signature_image" type="file" accept=".jpg,.jpeg,.png"
+    <input class="form-control" id="signature_image" name="signature_image" type="file" accept=".jpg,.jpeg,.png" required
            aria-describedby="signature-image-help" data-error="{{ __('actes.signature_image_error') }}">
     <p class="form-text" id="signature-image-help">{{ __('actes.signature_image_help') }}</p>
     <p class="text-danger" id="signature-image-error" role="status" hidden></p>
@@ -16,7 +16,7 @@
         let previewUrl;
 
         input.addEventListener('change', async () => {
-            const submit = document.getElementById('record-acte-signature');
+            const submit = document.getElementById('save-profile-signature');
             const current = ++selection;
             if (previewUrl) URL.revokeObjectURL(previewUrl);
             preview.hidden = errorMessage.hidden = true;

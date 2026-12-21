@@ -50,7 +50,7 @@
         </form>
     @elseif($canDecide && $acte->status === \App\Models\Acte::VALIDATED)
         <div class="card p-3">
-            <form method="POST" action="{{ route('actes.sign', $acte) }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('actes.sign', $acte) }}">
                 @csrf
                 <input type="hidden" name="revision" value="{{ $acte->revision }}">
                 <label class="form-label" for="signed_on">{{ __('actes.fields.signed_on') }}</label>
@@ -59,9 +59,22 @@
                            value="{{ old('signed_on') }}" max="{{ today()->toDateString() }}" required>
                 </div>
                 @if($acte->sale_snapshot !== null)
-                    @include('actes.signature-upload')
+                    @if($signatureVersion)
+                        <input type="hidden" name="use_profile_signature" value="0">
+                        <input type="hidden" name="signature_version" value="{{ $signatureVersion }}">
+                        <label class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" name="use_profile_signature" value="1"
+                                   @checked((bool) old('use_profile_signature', true))>
+                            {{ __('actes.use_profile_signature') }}
+                        </label>
+                    @else
+                        <p class="form-text mt-2">{{ __('actes.profile_signature_missing') }}</p>
+                    @endif
+                    <div class="mt-2">
+                        <a href="{{ route('profile.signature.edit') }}">{{ __('actes.profile_signature') }}</a>
+                    </div>
                 @endif
-                <button class="btn btn-rouge mt-2" id="record-acte-signature">{{ __('actes.sign') }}</button>
+                <button class="btn btn-rouge mt-2">{{ __('actes.sign') }}</button>
             </form>
             <form method="POST" action="{{ route('actes.reopen', $acte) }}" class="mt-3">
                 @csrf

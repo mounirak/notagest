@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Acte;
 use App\Models\ActTemplate;
 use App\Models\Dossier;
+use App\Models\NotarySignature;
 use App\Services\SaleDeedSnapshot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +86,11 @@ class ActeController extends Controller
         $canEdit = $request->user()->can('update', $acte->dossier);
         $canDecide = $canEdit && $this->isResponsibleNotary($request, $acte->dossier);
 
-        return view('actes.show', compact('acte', 'canEdit', 'canDecide'));
+        $signatureVersion = $canDecide && $acte->status === Acte::VALIDATED && $acte->sale_snapshot !== null
+            ? NotarySignature::whereKey($request->user()->id)->value('version')
+            : null;
+
+        return view('actes.show', compact('acte', 'canEdit', 'canDecide', 'signatureVersion'));
     }
 
     public function edit(Acte $acte)
@@ -199,23 +204,22 @@ class ActeController extends Controller
         $data = $request->validate([
             'revision' => ['required', 'integer'],
             'signed_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'signature_image' => [
-                'nullable', 'file', 'mimetypes:image/jpeg', 'max:1024', 'dimensions:max_width=1200,max_height=500',
-            ],
-        ], [
-            'signature_image.mimetypes' => __('actes.signature_image_error'),
-            'signature_image.dimensions' => __('actes.signature_image_error'),
-            'signature_image.max' => __('actes.signature_image_error'),
+            'use_profile_signature' => ['sometimes', 'boolean'],
+            'signature_version' => ['nullable', 'uuid'],
         ]);
         $this->change($acte, $data['revision'], Acte::VALIDATED, function (Acte $locked, Dossier $dossier) use ($data, $request) {
             abort_unless($this->isResponsibleNotary($request, $dossier), 403);
-            if (isset($data['signature_image'])) {
+            if ($request->boolean('use_profile_signature')) {
                 if ($locked->sale_snapshot === null) {
-                    throw ValidationException::withMessages(['signature_image' => __('actes.signature_image_pdf_required')]);
+                    throw ValidationException::withMessages(['use_profile_signature' => __('actes.signature_image_pdf_required')]);
                 }
 
+                $signature = NotarySignature::whereKey($request->user()->id)->lockForUpdate()->first();
+                if ($signature === null || $signature->version !== ($data['signature_version'] ?? null)) {
+                    throw ValidationException::withMessages(['signature_version' => __('actes.profile_signature_changed')]);
+                }
                 $locked->signatureImage()->create([
-                    'jpeg_base64' => base64_encode($data['signature_image']->get()),
+                    'jpeg_base64' => $signature->jpeg_base64,
                 ]);
             }
             $locked->status = Acte::SIGNED;

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Acte;
 use App\Models\Client;
 use App\Models\Dossier;
+use App\Models\NotarySignature;
 use App\Models\User;
 use App\Services\LocalizedPdf;
 use Database\Seeders\RoleSeeder;
@@ -89,18 +90,32 @@ class SaleDeedPdfTest extends TestCase
             ->assertRedirect(route('actes.show', $acte));
         $signUrl = route('actes.sign', $acte);
         $signatureData = ['revision' => 3, 'signed_on' => today()->toDateString()];
-        $this->get(route('actes.show', $acte))->assertOk()->assertSee('name="signature_image"', false);
-        $this->post($signUrl, $signatureData + [
+        $profile = route('profile.signature.update');
+        $this->actingAs($secretary)->get(route('profile.signature.edit'))->assertForbidden();
+        $this->actingAs($notary)->get(route('profile.signature.edit'))->assertOk()
+            ->assertSee('name="signature_image"', false);
+        $this->put($profile, [
             'signature_image' => UploadedFile::fake()->createWithContent('invalid.jpg', 'Not an image.'),
         ])->assertSessionHasErrors('signature_image');
         $this->assertSame(Acte::VALIDATED, $acte->fresh()->status);
         $this->assertNull($acte->fresh()->signatureImage);
 
         $jpeg = file_get_contents(__DIR__.'/../Fixtures/notary-signature.jpg');
-        $this->post($signUrl, $signatureData + [
-            'signature_image' => UploadedFile::fake()->createWithContent('signature.jpg', $jpeg),
-        ])
+        $upload = fn () => UploadedFile::fake()->createWithContent('signature.jpg', $jpeg);
+        $this->put($profile, ['signature_image' => $upload()])->assertRedirect();
+        $oldVersion = NotarySignature::findOrFail($notary->id)->version;
+        $this->put($profile, ['signature_image' => $upload()])->assertRedirect();
+        $version = NotarySignature::findOrFail($notary->id)->version;
+        $this->assertNotSame($oldVersion, $version);
+        $this->get(route('actes.show', $acte))->assertOk()
+            ->assertSee('name="use_profile_signature"', false)->assertDontSee('name="signature_image"', false);
+        $this->post($signUrl, $signatureData + ['use_profile_signature' => 1, 'signature_version' => $oldVersion])
+            ->assertSessionHasErrors('signature_version');
+        $this->post($signUrl, $signatureData + ['use_profile_signature' => 1, 'signature_version' => $version])
             ->assertRedirect(route('actes.show', $acte));
+        $this->assertSame($version, NotarySignature::findOrFail($notary->id)->version);
+        $this->delete(route('profile.signature.destroy'))->assertRedirect();
+        $this->assertNull(NotarySignature::find($notary->id));
         $this->assertSame('data:image/jpeg;base64,'.base64_encode($jpeg), $acte->fresh()->signatureImage->dataUri());
         $this->post($signUrl, ['revision' => 4] + $signatureData)->assertSessionHasErrors('revision');
         $seller->update(['nom' => 'Modification après signature']);

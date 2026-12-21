@@ -1,7 +1,17 @@
 <?php
 
 return [
-    'signature_image' => 'Notary signature image (optional)',
+    'profile_signature' => 'Profile signature',
+    'profile_signature_help' => 'Save your image once and reuse it. Previously signed copies keep their image.',
+    'profile_signature_current' => 'Saved image',
+    'profile_signature_remove' => 'Remove from profile',
+    'profile_signature_save' => 'Save signature',
+    'profile_signature_saved' => 'Signature image saved to the profile.',
+    'profile_signature_removed' => 'Signature image removed from the profile.',
+    'use_profile_signature' => 'Use the signature image saved in my profile',
+    'profile_signature_missing' => 'You can add an image to your profile before signing.',
+    'profile_signature_changed' => 'The profile image has changed. Check your signature, then reopen the deed.',
+    'signature_image' => 'Notary signature image',
     'signature_image_help' => 'PNG or JPG, up to 2 MB. The PDF copy displays the image once the physical signature is recorded.',
     'signature_image_error' => 'Choose a valid PNG or JPG image up to 2 MB.',
     'signature_image_pdf_required' => 'A signature image is available for sale deeds with a PDF.',

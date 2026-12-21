@@ -1,7 +1,17 @@
 <?php
 
 return [
-    'signature_image' => 'Image de signature du notaire (facultative)',
+    'profile_signature' => 'Signature du profil',
+    'profile_signature_help' => 'Enregistrez une seule fois votre image pour la réutiliser. Les copies déjà signées conservent leur image.',
+    'profile_signature_current' => 'Image enregistrée',
+    'profile_signature_remove' => 'Supprimer du profil',
+    'profile_signature_save' => 'Enregistrer la signature',
+    'profile_signature_saved' => 'Image de signature enregistrée dans le profil.',
+    'profile_signature_removed' => 'Image de signature supprimée du profil.',
+    'use_profile_signature' => 'Utiliser l’image de signature enregistrée dans mon profil',
+    'profile_signature_missing' => 'Vous pouvez ajouter une image dans votre profil avant de signer.',
+    'profile_signature_changed' => 'L’image du profil a changé. Vérifiez votre signature, puis rouvrez l’acte.',
+    'signature_image' => 'Image de signature du notaire',
     'signature_image_help' => 'PNG ou JPG, 2 Mo maximum. La copie du PDF affiche cette image après enregistrement de la signature papier.',
     'signature_image_error' => 'Choisissez une image PNG ou JPG valide de 2 Mo maximum.',
     'signature_image_pdf_required' => 'L’image de signature est disponible pour les actes de vente avec PDF.',

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Acte;
 use App\Models\Client;
 use App\Models\Dossier;
+use App\Models\NotarySignature;
 use App\Models\User;
 use App\Services\SaleDeedSnapshot;
 use Database\Seeders\RoleSeeder;
@@ -53,10 +54,14 @@ class ActePublicationTest extends TestCase
         $this->actingAs($notary)->put($publish, ['recipients' => [$seller->id]])->assertConflict();
         $this->assertDatabaseCount('acte_publications', 0);
         $this->post(route('actes.validate', $acte), ['revision' => 1])->assertRedirect();
+        $this->put(route('profile.signature.update'), [
+            'signature_image' => UploadedFile::fake()->createWithContent('signature.jpg', file_get_contents(__DIR__.'/../Fixtures/notary-signature.jpg')),
+        ])->assertRedirect();
         $this->post(route('actes.sign', $acte), [
             'revision' => 2,
             'signed_on' => today()->toDateString(),
-            'signature_image' => UploadedFile::fake()->createWithContent('signature.jpg', file_get_contents(__DIR__.'/../Fixtures/notary-signature.jpg')),
+            'use_profile_signature' => 1,
+            'signature_version' => NotarySignature::findOrFail($notary->id)->version,
         ])->assertRedirect();
 
         $this->actingAs($secretary)->put($publish, ['recipients' => [$seller->id]])->assertForbidden();

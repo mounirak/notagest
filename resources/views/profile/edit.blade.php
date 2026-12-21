@@ -13,6 +13,12 @@
                 </div>
             </div>
 
+            @role('notaire')
+                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+                    <a class="font-semibold underline" href="{{ route('profile.signature.edit') }}">{{ __('actes.profile_signature') }}</a>
+                </div>
+            @endrole
+
             <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
                 <div class="max-w-xl">
                     @include('profile.partials.update-password-form')
