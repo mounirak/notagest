@@ -16,6 +16,7 @@ use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CompteController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ClientPaymentController;
 use Illuminate\Support\Facades\Route;
@@ -157,7 +158,11 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::delete('paie/{fichePaie}/lignes/{ligne}', [FichePaieController::class, 'supprimerLigne'])->name('fiches-paie.lignes.destroy');
     Route::patch('paie/{fichePaie}/valider', [FichePaieController::class, 'valider'])->name('fiches-paie.valider');
     Route::patch('paie/{fichePaie}/payer', [FichePaieController::class, 'payer'])->name('fiches-paie.payer');
-    Route::view('/comptes', 'bientot')->name('comptes.index');
+    // comptes (F01)
+    Route::get('comptes', [CompteController::class, 'index'])->name('comptes.index');
+    Route::get('comptes/create', [CompteController::class, 'create'])->name('comptes.create');
+    Route::post('comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::patch('comptes/{user}/etat', [CompteController::class, 'changerEtat'])->name('comptes.etat');
 });
 
 
