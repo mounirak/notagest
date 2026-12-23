@@ -98,6 +98,9 @@ class DossierController extends Controller
         DB::transaction(function () use ($dossier) {
             $dossier = Dossier::whereKey($dossier->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('delete', $dossier);
+            if ($dossier->actes()->exists()) {
+                throw ValidationException::withMessages(['dossier' => __('actes.case_has_deeds')]);
+            }
             if ($dossier->participations()->whereHas('documentRequests')->exists()) {
                 throw ValidationException::withMessages([
                     'dossier' => __('document_requests.dossier_has_requests'),

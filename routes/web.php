@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AbsenceController;
+use App\Http\Controllers\ActeController;
+use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InterventionController;
@@ -15,7 +18,6 @@ use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ClientPaymentController;
@@ -36,6 +38,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::resource('modeles-actes', ActTemplateController::class)
+        ->parameters(['modeles-actes' => 'template'])
+        ->names('templates')->except(['show', 'destroy'])
+        ->middleware('role:notaire|secretaire');
+
+    Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::resource('actes', ActeController::class)->except('destroy');
+    });
+
+    Route::prefix('actes/{acte}')->middleware('role:notaire')->name('actes.')->group(function () {
+        Route::post('/valider', [ActeController::class, 'validateDraft'])->name('validate');
+        Route::post('/rouvrir', [ActeController::class, 'reopen'])->name('reopen');
+        Route::post('/signer', [ActeController::class, 'sign'])->name('sign');
+    });
 
     Route::resource('demandes-documents', DocumentRequestController::class)
         ->only(['index', 'create', 'store'])

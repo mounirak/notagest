@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'heading' => 'Deeds',
+    'new' => 'New draft',
+    'edit' => 'Edit draft',
+    'empty' => 'No deeds yet.',
+    'template' => 'Deed template',
+    'blank' => 'Start with a blank draft',
+    'load' => 'Load template',
+    'back' => 'Back to deeds',
+    'no_cases' => 'Open a case file to create a draft.',
+    'choose_case' => 'Choose a case file',
+    'validated_at' => 'Validated on',
+    'locked' => 'The signed deed is locked.',
+    'validate' => 'Validate draft',
+    'sign' => 'Record signature',
+    'reopen' => 'Return to draft',
+    'save' => 'Save draft',
+    'saved' => 'Deed saved.',
+    'state_error' => 'This deed has changed or the action is no longer available. Reopen the deed to see its current status.',
+    'case_has_deeds' => 'This case file contains deeds and cannot be deleted.',
+    'fields' => [
+        'title' => 'Title',
+        'locale' => 'Deed language',
+        'body' => 'Deed text',
+        'dossier_id' => 'Case file',
+        'signed_on' => 'Physical signature date',
+    ],
+    'statuses' => [
+        'draft' => 'Draft',
+        'validated' => 'Validated',
+        'signed' => 'Signed',
+    ],
+];

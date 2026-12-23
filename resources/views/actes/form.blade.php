@@ -1,0 +1,61 @@
+@extends('layouts.main')
+@section('title', __($acte->exists ? 'actes.edit' : 'actes.new'))
+@section('content')
+    <a href="{{ $acte->exists ? route('actes.show', $acte) : route('actes.index') }}">{{ __('actes.back') }}</a>
+    <h1 class="h3 mt-3 mb-4">{{ __($acte->exists ? 'actes.edit' : 'actes.new') }}</h1>
+
+    @unless($acte->exists)
+        @if($templates->isNotEmpty())
+            <form method="GET" action="{{ route('actes.create') }}" class="card p-3 mb-3">
+                <label for="template_id" class="form-label">{{ __('actes.template') }}</label>
+                <div class="d-flex gap-2">
+                    <select class="form-select" id="template_id" name="template_id">
+                        <option value="">{{ __('actes.blank') }}</option>
+                        @foreach($templates as $option)
+                            <option value="{{ $option->id }}" @selected($template?->id === $option->id)>
+                                {{ $option->title }} · {{ strtoupper($option->locale) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button class="btn btn-outline-secondary">{{ __('actes.load') }}</button>
+                </div>
+            </form>
+        @endif
+        @if($dossiers->isEmpty())
+            <p class="alert alert-info">{{ __('actes.no_cases') }}</p>
+        @endif
+    @endunless
+
+    @if($acte->exists || $dossiers->isNotEmpty())
+        <form class="card p-4" method="POST" action="{{ $acte->exists ? route('actes.update', $acte) : route('actes.store') }}">
+            @csrf
+            @if($acte->exists)
+                @method('PUT')
+                <input type="hidden" name="revision" value="{{ old('revision', $acte->revision) }}">
+            @else
+                <input type="hidden" name="template_id" value="{{ old('template_id', $template?->id) }}">
+                <label class="form-label" for="dossier_id">{{ __('actes.fields.dossier_id') }}</label>
+                <select class="form-select mb-3" id="dossier_id" name="dossier_id" required>
+                    <option value="">{{ __('actes.choose_case') }}</option>
+                    @foreach($dossiers as $dossier)
+                        <option value="{{ $dossier->id }}" @selected((string) old('dossier_id') === (string) $dossier->id)>
+                            {{ $dossier->reference }} · {{ $dossier->objet }}
+                        </option>
+                    @endforeach
+                </select>
+            @endif
+
+            <label class="form-label" for="title">{{ __('actes.fields.title') }}</label>
+            <input class="form-control" id="title" name="title" dir="auto" required maxlength="120" value="{{ old('title', $acte->title) }}">
+            <label class="form-label mt-3" for="locale">{{ __('actes.fields.locale') }}</label>
+            <select class="form-select" id="locale" name="locale">
+                @foreach(['fr' => 'Français', 'en' => 'English', 'ar' => 'العربية'] as $code => $name)
+                    <option value="{{ $code }}" @selected(old('locale', $acte->locale ?? app()->getLocale()) === $code)>{{ $name }}</option>
+                @endforeach
+            </select>
+            <label class="form-label mt-3" for="body">{{ __('actes.fields.body') }}</label>
+            <textarea class="form-control" id="body" name="body" dir="auto" required rows="12" maxlength="15000">{{ old('body', $acte->body) }}</textarea>
+            <div class="mt-4"><button class="btn btn-rouge">{{ __('actes.save') }}</button></div>
+        </form>
+    @endif
+@endsection
