@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Acte;
 use App\Models\DocumentRequest;
 use App\Models\DocumentVersion;
 use Illuminate\Http\Request;
@@ -23,7 +24,10 @@ class DocumentVersionController extends Controller
             ->latest('document_requests.id')
             ->paginate(15);
 
-        return view('document-requests.client-index', compact('requests'));
+        $publishedDeeds = Acte::query()->publishedFor($request->user()->id)
+            ->latest('id')->paginate(10, ['id', 'title', 'signed_on', 'sale_snapshot'], 'actes_page');
+
+        return view('document-requests.client-index', compact('requests', 'publishedDeeds'));
     }
 
     public function show(Request $request, DocumentRequest $documentRequest)

@@ -1,6 +1,20 @@
 <?php
 
 return [
+    'profile_signature' => 'توقيع الملف الشخصي',
+    'profile_signature_help' => 'احفظ صورة توقيعك مرة واحدة لإعادة استخدامها. تحتفظ النسخ الموقّعة سابقًا بصورتها.',
+    'profile_signature_current' => 'الصورة المحفوظة',
+    'profile_signature_remove' => 'حذفها من الملف الشخصي',
+    'profile_signature_save' => 'حفظ التوقيع',
+    'profile_signature_saved' => 'تم حفظ صورة التوقيع في الملف الشخصي.',
+    'profile_signature_removed' => 'تم حذف صورة التوقيع من الملف الشخصي.',
+    'use_profile_signature' => 'استخدام صورة التوقيع المحفوظة في ملفي الشخصي',
+    'profile_signature_missing' => 'يمكنك إضافة صورة إلى ملفك الشخصي قبل التوقيع.',
+    'profile_signature_changed' => 'تغيّرت صورة الملف الشخصي. تحقق من توقيعك ثم أعد فتح العقد.',
+    'signature_image' => 'صورة توقيع الموثق',
+    'signature_image_help' => 'صورة PNG أو JPG بحجم لا يتجاوز ٢ ميغابايت. تظهر الصورة في نسخة PDF بعد تسجيل التوقيع الورقي.',
+    'signature_image_error' => 'اختر صورة PNG أو JPG صالحة بحجم لا يتجاوز ٢ ميغابايت.',
+    'signature_image_pdf_required' => 'صورة التوقيع متاحة للعقود التي تتوفر لها نسخة PDF.',
     'heading' => 'العقود',
     'new' => 'مسودة جديدة',
     'edit' => 'تعديل المسودة',

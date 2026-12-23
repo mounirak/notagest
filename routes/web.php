@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\ActeController;
+use App\Http\Controllers\ActePublicationController;
 use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ClientController;
@@ -16,11 +17,15 @@ use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\FichePaieController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NotarySignatureController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SaleDeedPdfController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ClientPaymentController;
+use App\Http\Middleware\EnsureDocumentRequestsReady;
+use App\Http\Middleware\EnsureDocumentVersionsReady;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,12 +44,28 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::prefix('profil/signature')->middleware('role:notaire')->name('profile.signature.')->group(function () {
+        Route::get('/', [NotarySignatureController::class, 'edit'])->name('edit');
+        Route::put('/', [NotarySignatureController::class, 'update'])->name('update');
+        Route::delete('/', [NotarySignatureController::class, 'destroy'])->name('destroy');
+    });
+
     Route::resource('modeles-actes', ActTemplateController::class)
         ->parameters(['modeles-actes' => 'template'])
         ->names('templates')->except(['show', 'destroy'])
         ->middleware('role:notaire|secretaire');
 
     Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::get('actes/vente/apercu/{dossier}', [ActeController::class, 'salePreview'])
+            ->whereNumber('dossier')->name('actes.sale-preview');
+        Route::get('actes/{acte}/pdf/{locale}', SaleDeedPdfController::class)
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
+        Route::get('actes/{acte}/traductions/{locale}', [ActeController::class, 'editTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.edit');
+        Route::post('actes/{acte}/traductions/automatique', [ActeController::class, 'translateAutomatically'])
+            ->name('actes.translation.auto');
+        Route::put('actes/{acte}/traductions/{locale}', [ActeController::class, 'updateTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.update');
         Route::resource('actes', ActeController::class)->except('destroy');
     });
 
@@ -52,6 +73,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/valider', [ActeController::class, 'validateDraft'])->name('validate');
         Route::post('/rouvrir', [ActeController::class, 'reopen'])->name('reopen');
         Route::post('/signer', [ActeController::class, 'sign'])->name('sign');
+        Route::get('/publication', [ActePublicationController::class, 'edit'])->name('publication.edit');
+        Route::put('/publication', [ActePublicationController::class, 'update'])->name('publication.update');
     });
 
     Route::resource('demandes-documents', DocumentRequestController::class)
@@ -62,6 +85,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware([EnsureDocumentVersionsReady::class])->group(function () {
         Route::get('/mes-documents', [DocumentVersionController::class, 'index'])
             ->middleware('role:client')->name('document-versions.client-index');
+        Route::get('/mes-documents/actes/{acte}/pdf/{locale}', [ActePublicationController::class, 'pdf'])
+            ->whereNumber('acte')->whereIn('locale', ['fr', 'en', 'ar'])
+            ->middleware('role:client')->name('actes.published.pdf');
 
         Route::prefix('demandes-documents/{documentRequest}/versions')->name('document-versions.')->group(function () {
             Route::get('/', [DocumentVersionController::class, 'show'])
