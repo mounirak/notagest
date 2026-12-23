@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use App\Models\Client;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
         // ← ajouter
 
@@ -36,5 +38,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+    public function client(): HasOne
+    {
+        return $this->hasOne(Client::class);
     }
 }
