@@ -31,22 +31,22 @@
             <a href="{{ route('actes.index') }}" class="{{ request()->routeIs('actes.*', 'templates.*') ? 'active' : '' }}">{{ __('messages.actes') }}</a>
             <a href="{{ route('document-requests.index') }}" class="{{ request()->routeIs('document-requests.*') ? 'active' : '' }}">{{ __('document_requests.heading') }}</a>
             <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*') ? 'active' : '' }}">{{ __('messages.clients') }}</a>
-            <a href="#">{{ __('messages.paiements') }}</a>
+            <a href="{{ route('payments.index') }}"class="{{ request()->routeIs('payments.*') ? 'active' : '' }}">{{ __('messages.paiements') }}</a>
             <a href="{{ route('equipements.index') }}" class="{{ request()->is('equipements*') ? 'active' : '' }}">{{ __('messages.equipements') }}</a>
         @endrole
 
         @role('notaire')
             <div class="titre-groupe">{{ __('messages.personnel') }}</div>
-            <a href="#">{{ __('messages.personnel') }}</a>
-            <a href="#">{{ __('messages.absences') }}</a>
-            <a href="#">{{ __('messages.paie') }}</a>
-            <a href="#">{{ __('messages.comptes') }}</a>
+            <a href="{{ route('employes.index') }}" class="{{ request()->is('employes*') ? 'active' : '' }}">{{ __('messages.personnel') }}</a>
+            <a href="{{ route('absences.index') }}" class="{{ request()->is('absences*') ? 'active' : '' }}">{{ __('messages.absences') }}</a>
+            <a href="{{ route('fiches-paie.index') }}" class="{{ request()->is('paie*') ? 'active' : '' }}">{{ __('messages.paie') }}</a>
+            <a href="{{ route('comptes.index') }}" class="{{ request()->is('comptes*') ? 'active' : '' }}">{{ __('messages.comptes') }}</a>
         @endrole
 
         @role('client')
             <a href="{{ route('espace-client.index') }}" class="{{ request()->routeIs('espace-client.*') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
-            <a href="{{ route('document-versions.client-index') }}" class="{{ request()->routeIs('document-versions.*') ? 'active' : '' }}">{{ __('messages.documents') }}</a>
-            <a href="#">{{ __('messages.paiements') }}</a>
+            <a href="#">{{ __('messages.documents') }}</a>
+            <a href="{{ route('client.payments.index') }}"class="{{ request()->routeIs('client.payments.*') ? 'active' : '' }}">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
         @endrole
     </nav>
