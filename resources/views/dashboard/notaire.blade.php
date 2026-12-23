@@ -50,7 +50,7 @@
     <div class="section-title mb-2">{{ __('messages.a_traiter_aujourdhui') }}</div>
     <div class="row g-3 mb-4">
         <div class="col-md-3">
-            <a href="{{ url('/actes') }}" class="text-decoration-none">
+            <a href="{{ route('actes.index') }}" class="text-decoration-none">
                 <div class="dash-card dash-card-red p-3 h-100">
                     <div class="small">{{ __('messages.actes_a_valider') }}</div>
                     <div class="kpi-value my-2">{{ $actesAValider }}</div>

@@ -117,36 +117,30 @@ Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
     Route::post('dossiers/{dossier}/participations', [ParticipationController::class, 'store'])->name('participations.store');
     Route::put('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'update'])->name('participations.update');
     Route::delete('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'destroy'])->name('participations.destroy');
+
     // ===== MODULE PAIEMENTS =====
-
-
     Route::get('/paiements', [PaymentController::class, 'index'])
         ->name('payments.index');
-
     Route::get('/paiements/create', [PaymentController::class, 'create'])
         ->name('payments.create');
-
     Route::post('/paiements', [PaymentController::class, 'store'])
         ->name('payments.store');
-
     Route::patch('/paiements/{payment}/annuler', [PaymentController::class, 'cancel'])
         ->name('payments.cancel');
-        Route::get('/paiements/{payment}/recu', [PaymentController::class, 'receipt'])
-    ->name('payments.receipt');
+    Route::get('/paiements/{payment}/recu', [PaymentController::class, 'receipt'])
+        ->name('payments.receipt');
 });
 
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::get('/espace-client', [EspaceClientController::class, 'index'])->name('espace-client.index');
     Route::get('/espace-client/dossiers/{dossier}', [EspaceClientController::class, 'show'])->name('espace-client.show');
     Route::get('/mon-espace/paiements', [ClientPaymentController::class, 'index'])
-    ->name('client.payments.index');
-
+        ->name('client.payments.index');
     Route::get('/mon-espace/paiements/{payment}/recu', [ClientPaymentController::class, 'receipt'])
         ->name('client.payments.receipt');
     Route::post('/documents/{documentRequest}/upload', [EspaceClientController::class, 'upload'])->name('documents.upload');
-    Route::post('/espace-client/documents/{documentRequest}/upload',[EspaceClientController::class, 'upload'])
-        ->name('espace-client.documents.upload')
-        ->middleware(['auth', 'role:client']);
+    Route::post('/espace-client/documents/{documentRequest}/upload', [EspaceClientController::class, 'upload'])
+        ->name('espace-client.documents.upload');
 });
 
 Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
@@ -154,7 +148,6 @@ Route::post('/module-locale', [LanguageController::class, 'update'])->middleware
 // ===== NOTAIRE SEULEMENT (Abdelhadi) : personnel, absences, paie, comptes =====
 // un autre rôle reçoit une erreur 403
 Route::middleware(['auth', 'role:notaire'])->group(function () {
-    // pages provisoires, remplacées par les contrôleurs dans les tâches suivantes
     // personnel (F13)
     Route::resource('employes', EmployeController::class)->except(['destroy']);
     Route::patch('employes/{employe}/sortie', [EmployeController::class, 'sortie'])->name('employes.sortie');
@@ -164,6 +157,7 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::resource('absences', AbsenceController::class)->only(['index', 'create', 'store']);
     Route::patch('absences/{absence}/accorder', [AbsenceController::class, 'accorder'])->name('absences.accorder');
     Route::patch('absences/{absence}/refuser', [AbsenceController::class, 'refuser'])->name('absences.refuser');
+
     // paie (F15, F16) : adresse /paie, noms de route fiches-paie.*
     Route::resource('paie', FichePaieController::class)
         ->only(['index', 'create', 'store', 'show'])
@@ -173,7 +167,12 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::delete('paie/{fichePaie}/lignes/{ligne}', [FichePaieController::class, 'supprimerLigne'])->name('fiches-paie.lignes.destroy');
     Route::patch('paie/{fichePaie}/valider', [FichePaieController::class, 'valider'])->name('fiches-paie.valider');
     Route::patch('paie/{fichePaie}/payer', [FichePaieController::class, 'payer'])->name('fiches-paie.payer');
-    Route::view('/comptes', 'bientot')->name('comptes.index');
+
+    // comptes (F01) — version Controller
+    Route::get('comptes', [CompteController::class, 'index'])->name('comptes.index');
+    Route::get('comptes/create', [CompteController::class, 'create'])->name('comptes.create');
+    Route::post('comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::patch('comptes/{user}/etat', [CompteController::class, 'changerEtat'])->name('comptes.etat');
 
     // ===== MODULE ÉQUIPEMENTS =====
     Route::resource('equipements', AssetController::class)
@@ -207,16 +206,9 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::post('consommables/{consommable}/movement', [ConsumableController::class, 'movement'])
         ->name('consommables.movement');
 
+    // Dashboard export
     Route::get('/dashboard/export', [DashboardController::class, 'export'])
         ->name('dashboard.export');
-    // comptes (F01)
-    Route::get('comptes', [CompteController::class, 'index'])->name('comptes.index');
-    Route::get('comptes/create', [CompteController::class, 'create'])->name('comptes.create');
-    Route::post('comptes', [CompteController::class, 'store'])->name('comptes.store');
-    Route::patch('comptes/{user}/etat', [CompteController::class, 'changerEtat'])->name('comptes.etat');
 });
-
-
-
 
 require __DIR__.'/auth.php';
