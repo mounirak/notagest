@@ -28,4 +28,8 @@ class Participation extends Model
     {
         return $this->hasMany(Payment::class);
     }
+    public function documentRequests(): HasMany
+    {
+        return $this->hasMany(DocumentRequest::class);
+    }
 }

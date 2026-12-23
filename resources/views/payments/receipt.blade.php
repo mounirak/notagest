@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>Reçu {{ $payment->reference }}</title>
+    <title>{{ __('payments_ui.receipt') }} {{ $payment->reference }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -31,10 +31,7 @@
         .brand-name { font-weight: bold; font-size: 15px; color: #111827; }
         .brand-sub  { font-size: 10px; color: #6b7280; }
         .receipt-meta { text-align: right; }
-        .receipt-meta .title {
-            font-weight: bold; font-size: 12px; color: #111827;
-            letter-spacing: 1px;
-        }
+        .receipt-meta .title { font-weight: bold; font-size: 12px; color: #111827; letter-spacing: 1px; }
         .receipt-meta .ref  { color: #b91c1c; font-weight: bold; font-size: 11px; }
         .receipt-meta .date { color: #6b7280; font-size: 10px; }
 
@@ -46,10 +43,7 @@
             margin-bottom: 18px;
         }
         .amount-box .label { font-size: 10px; color: #92400e; }
-        .amount-box .value {
-            font-size: 22px; font-weight: bold; color: #111827;
-            margin: 4px 0;
-        }
+        .amount-box .value { font-size: 22px; font-weight: bold; color: #111827; margin: 4px 0; }
         .amount-box .words { font-size: 10px; color: #78350f; font-style: italic; }
 
         .info-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
@@ -98,15 +92,20 @@
             border: 4px solid rgba(185, 28, 28, 0.15);
             padding: 8px 30px;
         }
+
+        /* RTL adjustments */
+        [dir="rtl"] .receipt-meta { text-align: left; }
+        [dir="rtl"] .info-table td.value,
+        [dir="rtl"] .situation-table td.value { text-align: left; }
+        [dir="rtl"] .signature { margin-left: 0; margin-right: auto; }
     </style>
 </head>
 <body>
 
     @if ($payment->statut === 'annule')
-        <div class="annule-stamp">ANNULÉ</div>
+        <div class="annule-stamp">{{ __('payments_ui.cancelled_stamp') }}</div>
     @endif
 
-    {{-- HEADER --}}
     <div class="header">
         <div class="brand">
             <div class="brand-logo">N</div>
@@ -117,23 +116,21 @@
             </div>
         </div>
         <div class="receipt-meta">
-            <div class="title">REÇU DE PAIEMENT</div>
+            <div class="title">{{ __('payments_ui.receipt_title') }}</div>
             <div class="ref">N° {{ $payment->reference }}</div>
             <div class="date">{{ $payment->date_paiement?->format('d/m/Y') }}</div>
         </div>
     </div>
 
-    {{-- MONTANT --}}
     <div class="amount-box">
-        <div class="label">Montant reçu</div>
+        <div class="label">{{ __('payments_ui.amount_received') }}</div>
         <div class="value">{{ number_format($payment->montant, 0, ',', ' ') }} DH</div>
         <div class="words">{{ $montantLettres }}</div>
     </div>
 
-    {{-- INFOS --}}
     <table class="info-table">
         <tr>
-            <td class="label">Dossier</td>
+            <td class="label">{{ __('payments_ui.dossier') }}</td>
             <td class="value">
                 {{ $dossier?->reference ?? '—' }}
                 @if($dossier?->type) — {{ ucfirst($dossier->type) }} @endif
@@ -141,53 +138,48 @@
             </td>
         </tr>
         <tr>
-            <td class="label">Reçu de</td>
+            <td class="label">{{ __('payments_ui.received_from') }}</td>
             <td class="value">
                 {{ $client?->display_name ?? '—' }}
                 @if($participation->qualite) ({{ $participation->qualite }}) @endif
             </td>
         </tr>
         <tr>
-            <td class="label">Mode</td>
+            <td class="label">{{ __('payments_ui.mode') }}</td>
             <td class="value">
                 @switch($payment->mode_paiement)
-                    @case('especes') Espèces @break
-                    @case('cheque') Chèque @break
-                    @case('virement') Virement @break
+                    @case('especes') {{ __('payments_ui.cash') }} @break
+                    @case('cheque') {{ __('payments_ui.cheque') }} @break
+                    @case('virement') {{ __('payments_ui.transfer') }} @break
                 @endswitch
             </td>
         </tr>
         <tr>
-            <td class="label">Date du règlement</td>
+            <td class="label">{{ __('payments_ui.payment_date') }}</td>
             <td class="value">{{ $payment->date_paiement?->format('d/m/Y') }}</td>
         </tr>
     </table>
 
-    {{-- SITUATION --}}
-    <div class="section-title">Situation du payeur</div>
+    <div class="section-title">{{ __('payments_ui.payer_situation') }}</div>
     <table class="situation-table">
         <tr>
-            <td class="label">Montant dû</td>
+            <td class="label">{{ __('payments_ui.amount_due') }}</td>
             <td class="value">{{ number_format($montantDu, 0, ',', ' ') }} DH</td>
         </tr>
         <tr>
-            <td class="label">Total réglé</td>
+            <td class="label">{{ __('payments_ui.total_paid') }}</td>
             <td class="value">{{ number_format($totalPaye, 0, ',', ' ') }} DH</td>
         </tr>
         <tr>
-            <td class="label">Solde restant</td>
+            <td class="label">{{ __('payments_ui.remaining_balance') }}</td>
             <td class="value danger">{{ number_format($soldeRestant, 0, ',', ' ') }} DH</td>
         </tr>
     </table>
 
-    {{-- SIGNATURE --}}
-    <div class="signature">
-        Signature et cachet de l'étude
-    </div>
+    <div class="signature">{{ __('payments_ui.signature') }}</div>
 
-    {{-- FOOTER --}}
     <div class="footer">
-        <span>Document généré par NotaGest — page 1/1</span>
+        <span>{{ __('payments_ui.footer_generated') }}</span>
         <span>Étude Me Benali</span>
     </div>
 

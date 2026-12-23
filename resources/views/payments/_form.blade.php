@@ -9,7 +9,7 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body">
 
-        <h5 class="fw-bold mb-3">Nouveau règlement</h5>
+        <h5 class="fw-bold mb-3">{{ __('payments_ui.new_payment') }}</h5>
 
         @if ($errors->any())
             <div class="alert alert-danger small">
@@ -24,12 +24,9 @@
 
             {{-- Dossier --}}
             <div class="mb-3">
-                <label class="form-label fw-semibold">Dossier</label>
-                <select name="participation_id"
-                        id="participation_id"
-                        class="form-select"
-                        required>
-                    <option value="">Sélectionner une participation</option>
+                <label class="form-label fw-semibold">{{ __('payments_ui.dossier') }}</label>
+                <select name="participation_id" id="participation_id" class="form-select" required>
+                    <option value="">{{ __('payments_ui.select_participation') }}</option>
                     @foreach ($participationsList as $participation)
                         <option
                             value="{{ $participation->id }}"
@@ -51,60 +48,42 @@
                 @enderror
             </div>
 
-            {{-- Payeur + Qualité (auto) --}}
+            {{-- Payeur --}}
             <div class="mb-3">
-                <label class="form-label fw-semibold">Payeur</label>
-                <input type="text"
-                       id="payeurDisplay"
-                       class="form-control"
-                       readonly
-                       placeholder="—">
+                <label class="form-label fw-semibold">{{ __('payments_ui.payer') }}</label>
+                <input type="text" id="payeurDisplay" class="form-control" readonly placeholder="—">
             </div>
 
             {{-- Montant + Date --}}
             <div class="row g-2 mb-3">
                 <div class="col-6">
                     <label class="form-label fw-semibold">
-                        Montant <span class="text-danger">*</span>
+                        {{ __('payments_ui.amount') }} <span class="text-danger">*</span>
                     </label>
-                    <input type="number"
-                           name="montant"
-                           id="montantInput"
-                           class="form-control"
-                           min="0.01"
-                           step="0.01"
-                           value="{{ old('montant') }}"
-                           placeholder="20 000"
-                           required>
+                    <input type="number" name="montant" id="montantInput" class="form-control"
+                           min="0.01" step="0.01" value="{{ old('montant') }}" placeholder="20 000" required>
                     @error('montant')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-6">
                     <label class="form-label fw-semibold">
-                        Date <span class="text-danger">*</span>
+                        {{ __('payments_ui.date') }} <span class="text-danger">*</span>
                     </label>
-                    <input type="date"
-                           name="date_paiement"
-                           class="form-control"
-                           value="{{ old('date_paiement', now()->format('Y-m-d')) }}"
-                           required>
+                    <input type="date" name="date_paiement" class="form-control"
+                           value="{{ old('date_paiement', now()->format('Y-m-d')) }}" required>
                 </div>
             </div>
 
             {{-- Mode de paiement --}}
             <div class="mb-3">
-                <label class="form-label fw-semibold">Mode de paiement</label>
+                <label class="form-label fw-semibold">{{ __('payments_ui.payment_method') }}</label>
                 <div class="d-flex gap-2 flex-wrap">
-                    @foreach (['especes' => 'Espèces', 'cheque' => 'Chèque', 'virement' => 'Virement'] as $val => $label)
+                    @foreach (['especes' => 'cash', 'cheque' => 'cheque', 'virement' => 'transfer'] as $val => $labelKey)
                         <label class="btn btn-outline-secondary btn-sm flex-fill text-center">
-                            <input type="radio"
-                                   name="mode_paiement"
-                                   value="{{ $val }}"
-                                   class="d-none mode-radio"
-                                   @checked(old('mode_paiement', 'especes') === $val)
-                                   required>
-                            {{ $label }}
+                            <input type="radio" name="mode_paiement" value="{{ $val }}"
+                                   class="d-none mode-radio" @checked(old('mode_paiement', 'especes') === $val) required>
+                            {{ __('payments_ui.' . $labelKey) }}
                         </label>
                     @endforeach
                 </div>
@@ -115,12 +94,12 @@
 
             {{-- Solde après règlement --}}
             <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light mb-3">
-                <span class="text-muted small">Solde après règlement</span>
+                <span class="text-muted small">{{ __('payments_ui.balance_after') }}</span>
                 <span class="fw-bold text-danger" id="soldeApres">0 DH</span>
             </div>
 
             <button type="submit" class="btn btn-danger w-100">
-                Enregistrer et générer le reçu
+                {{ __('payments_ui.save_and_receipt') }}
             </button>
         </form>
     </div>
@@ -128,7 +107,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const select       = document.getElementById('participation_id');
     const payeur       = document.getElementById('payeurDisplay');
     const montantInput = document.getElementById('montantInput');
@@ -156,23 +134,16 @@ document.addEventListener('DOMContentLoaded', function () {
             soldeApres.textContent = '0 DH';
             return;
         }
-
         payeur.value = d.client + (d.qualite ? ' (' + d.qualite + ')' : '');
-
         const reste = Math.max(0, d.total - d.paid);
         const montant = Number(montantInput.value || 0);
-        const apres = Math.max(0, reste - montant);
-
-        soldeApres.textContent = formatDH(apres);
-
-        // bloque si montant > reste
+        soldeApres.textContent = formatDH(Math.max(0, reste - montant));
         montantInput.max = reste;
     }
 
     select.addEventListener('change', refresh);
     montantInput.addEventListener('input', refresh);
 
-    // Radio buttons styling
     document.querySelectorAll('.mode-radio').forEach(radio => {
         radio.addEventListener('change', () => {
             document.querySelectorAll('.mode-radio').forEach(r => {

@@ -14,7 +14,7 @@ class DocumentRequest extends Model
     public const ACCEPTED = 'accepted';
     public const REJECTED = 'rejected';
 
-    protected $fillable = ['participation_id', 'requested_by', 'title', 'instructions', 'due_on'];
+    protected $fillable = ['participation_id', 'requested_by', 'title', 'instructions', 'due_on', 'status'];
 
     protected function casts(): array
     {

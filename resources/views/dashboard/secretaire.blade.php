@@ -21,7 +21,6 @@
 </style>
 
 @php
-    // Helper local : renvoie l'URL si la route existe, sinon '#'
     $safeUrl = function (string $name, array $params = []) {
         return \Illuminate\Support\Facades\Route::has($name)
             ? route($name, $params)
@@ -34,11 +33,11 @@
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Bonjour {{ auth()->user()->name }}</h2>
-            <div class="small-muted">Vos tâches du jour</div>
+            <h2 class="fw-bold mb-1">{{ __('messages.bonjour') }} {{ auth()->user()->name }}</h2>
+            <div class="small-muted">{{ __('messages.vos_taches_du_jour') }}</div>
         </div>
         <a href="{{ $safeUrl('dossiers.create') }}" class="btn btn-danger">
-            + Nouveau dossier
+            + {{ __('messages.nouveau_dossier') }}
         </a>
     </div>
 
@@ -47,42 +46,42 @@
         <div class="col-md-3">
             <a href="{{ $safeUrl('dossiers.index') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Dossiers à compléter</div>
+                    <div class="small-muted">{{ __('messages.dossiers_a_completer') }}</div>
                     <div class="kpi-value my-2">{{ $dossiersACompleter }}</div>
-                    <div class="small-muted">À ce jour</div>
+                    <div class="small-muted">{{ __('messages.a_ce_jour') }}</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
             <a href="{{ $safeUrl('dossiers.index') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Pièces à contrôler</div>
+                    <div class="small-muted">{{ __('messages.pieces_a_controler') }}</div>
                     <div class="kpi-value my-2">{{ $piecesAControlerCount }}</div>
-                    <div class="small-muted">À ce jour</div>
+                    <div class="small-muted">{{ __('messages.a_ce_jour') }}</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
             <a href="{{ $safeUrl('payments.index') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Paiements à enregistrer</div>
+                    <div class="small-muted">{{ __('messages.paiements_a_enregistrer') }}</div>
                     <div class="kpi-value my-2">{{ $paiementsAEnregistrerCount }}</div>
-                    <div class="small-muted">À ce jour</div>
+                    <div class="small-muted">{{ __('messages.a_ce_jour') }}</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
-            <a href="{{ $safeUrl('incidents.index') }}" class="text-decoration-none text-reset">
+            <a href="{{ $safeUrl('equipements.index') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Incidents ouverts</div>
+                    <div class="small-muted">{{ __('messages.incidents_ouverts') }}</div>
                     <div class="kpi-value my-2">{{ $incidentsOuvertsCount }}</div>
-                    <div class="small-muted">À ce jour</div>
+                    <div class="small-muted">{{ __('messages.a_ce_jour') }}</div>
                 </div>
             </a>
         </div>
     </div>
 
-    {{-- Contenu principal : Gauche (8) + Droite (4) --}}
+    {{-- Contenu principal --}}
     <div class="row g-3">
 
         {{-- COLONNE GAUCHE --}}
@@ -91,7 +90,7 @@
             {{-- Pièces à contrôler --}}
             <div class="dash-card p-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="fw-bold">Pièces à contrôler</div>
+                    <div class="fw-bold">{{ __('messages.pieces_a_controler') }}</div>
                     <span class="badge badge-soft-warning">⏳ {{ $piecesAControlerCount }}</span>
                 </div>
 
@@ -116,17 +115,17 @@
                             {{ $when ? $when->diffForHumans() : '—' }}
                         </div>
                         <a href="{{ url('/documents/' . $req->id) }}" class="btn btn-sm btn-outline-secondary">
-                            Contrôler
+                            {{ __('messages.controler') }}
                         </a>
                     </div>
                 @empty
-                    <div class="small-muted py-3">Aucune pièce en attente de contrôle.</div>
+                    <div class="small-muted py-3">{{ __('messages.aucune_piece_a_controler') }}</div>
                 @endforelse
             </div>
 
             {{-- Paiements à enregistrer --}}
             <div class="dash-card p-3">
-                <div class="fw-bold mb-2">Paiements à enregistrer</div>
+                <div class="fw-bold mb-2">{{ __('messages.paiements_a_enregistrer') }}</div>
 
                 @forelse($paiementsAEnregistrerList as $p)
                     @php
@@ -143,11 +142,11 @@
                         </div>
                         <a href="{{ $safeUrl('payments.create', ['participation_id' => $p->id]) }}"
                            class="btn btn-sm btn-outline-secondary">
-                            Saisir
+                            {{ __('messages.saisir') }}
                         </a>
                     </div>
                 @empty
-                    <div class="small-muted py-3">Aucun paiement en attente de saisie.</div>
+                    <div class="small-muted py-3">{{ __('messages.aucun_paiement_a_saisir') }}</div>
                 @endforelse
             </div>
 
@@ -158,7 +157,7 @@
 
             {{-- Consommables --}}
             <div class="dash-card p-3">
-                <div class="fw-bold mb-2">Consommables</div>
+                <div class="fw-bold mb-2">{{ __('messages.consommables') }}</div>
 
                 @forelse($consommables as $c)
                     @php $sousSeuil = $c->stock <= $c->threshold; @endphp
@@ -166,17 +165,17 @@
                         <div>
                             <div class="fw-semibold">{{ $c->name }}</div>
                             <div class="small-muted">
-                                {{ $c->stock }} {{ $c->unit }} · Seuil {{ $c->threshold }}
+                                {{ $c->stock }} {{ $c->unit }} · {{ __('messages.seuil') }} {{ $c->threshold }}
                             </div>
                         </div>
                         @if($sousSeuil)
-                            <span class="badge badge-soft-danger">⦸ Sous le seuil</span>
+                            <span class="badge badge-soft-danger">⦸ {{ __('messages.sous_le_seuil') }}</span>
                         @else
-                            <span class="badge badge-soft-success">✓ OK</span>
+                            <span class="badge badge-soft-success">✓ {{ __('messages.ok') }}</span>
                         @endif
                     </div>
                 @empty
-                    <div class="small-muted py-2">Aucun consommable enregistré.</div>
+                    <div class="small-muted py-2">{{ __('messages.aucun_consommable') }}</div>
                 @endforelse
             </div>
 
@@ -184,12 +183,12 @@
             @if($dernierIncident)
                 <div class="dash-card p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div class="fw-bold">Incident {{ $dernierIncident->reference }}</div>
-                        <span class="badge badge-soft-danger">⦸ Ouvert</span>
+                        <div class="fw-bold">{{ __('messages.incident') }} {{ $dernierIncident->reference }}</div>
+                        <span class="badge badge-soft-danger">⦸ {{ __('messages.ouvert') }}</span>
                     </div>
 
                     <div class="fw-semibold mb-1">
-                        {{ $dernierIncident->asset?->designation ?? 'Bien' }}
+                        {{ $dernierIncident->asset?->designation ?? __('messages.bien') }}
                         @if($dernierIncident->asset?->inventory_code)
                             · {{ $dernierIncident->asset->inventory_code }}
                         @endif
@@ -200,14 +199,14 @@
                     </div>
 
                     <div class="small-muted">
-                        Déclaré par {{ $dernierIncident->reporter?->name ?? '—' }}
-                        le {{ ($dernierIncident->incident_date ?? $dernierIncident->created_at)?->format('d/m/Y') }}
+                        {{ __('messages.declare_par') }} {{ $dernierIncident->reporter?->name ?? '—' }}
+                        {{ __('messages.le') }} {{ ($dernierIncident->incident_date ?? $dernierIncident->created_at)?->format('d/m/Y') }}
                     </div>
                 </div>
             @else
                 <div class="dash-card p-3">
-                    <div class="fw-bold mb-2">Incidents</div>
-                    <div class="small-muted">Aucun incident ouvert.</div>
+                    <div class="fw-bold mb-2">{{ __('messages.incidents') }}</div>
+                    <div class="small-muted">{{ __('messages.aucun_incident_ouvert') }}</div>
                 </div>
             @endif
 

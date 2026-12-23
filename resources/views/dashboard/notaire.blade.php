@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Tableau de bord')
+@section('title', __('messages.tableau_de_bord'))
 
 @section('content')
 <style>
@@ -26,7 +26,7 @@
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
         <div>
             <div class="small-muted mb-1">{{ now()->translatedFormat('l d F Y') }}</div>
-            <h2 class="fw-bold mb-0">Bonjour {{ auth()->user()->name }}</h2>
+            <h2 class="fw-bold mb-0">{{ __('messages.bonjour') }} {{ auth()->user()->name }}</h2>
         </div>
 
         <div class="d-flex align-items-center gap-2">
@@ -40,46 +40,48 @@
                     @endfor
                 </select>
             </form>
-            <button class="btn btn-sm btn-outline-secondary">Exporter</button>
+            <a href="{{ route('dashboard.export', ['month' => $date->format('Y-m')]) }}"class="btn btn-sm btn-outline-secondary">
+                {{ __('messages.exporter') }}
+            </a>
         </div>
     </div>
 
     {{-- À TRAITER AUJOURD'HUI --}}
-    <div class="section-title mb-2">À traiter aujourd'hui</div>
+    <div class="section-title mb-2">{{ __('messages.a_traiter_aujourdhui') }}</div>
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <a href="{{ url('/actes') }}" class="text-decoration-none">
                 <div class="dash-card dash-card-red p-3 h-100">
-                    <div class="small">Actes à valider</div>
+                    <div class="small">{{ __('messages.actes_a_valider') }}</div>
                     <div class="kpi-value my-2">{{ $actesAValider }}</div>
-                    <div class="small">Examiner →</div>
+                    <div class="small">{{ __('messages.examiner') }} →</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
             <a href="{{ url('/documents') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Pièces à vérifier</div>
+                    <div class="small-muted">{{ __('messages.pieces_a_verifier') }}</div>
                     <div class="kpi-value my-2">{{ $piecesAVerifier }}</div>
-                    <div class="small text-danger">Contrôler →</div>
+                    <div class="small text-danger">{{ __('messages.controler') }} →</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
             <a href="{{ url('/dossiers?statut=en_cours') }}" class="text-decoration-none text-reset">
                 <div class="dash-card p-3 h-100">
-                    <div class="small-muted">Prêts à signer</div>
+                    <div class="small-muted">{{ __('messages.prets_a_signer') }}</div>
                     <div class="kpi-value my-2">{{ $pretsASigner }}</div>
-                    <div class="small text-danger">Planifier →</div>
+                    <div class="small text-danger">{{ __('messages.planifier') }} →</div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
             <a href="{{ url('/paie') }}" class="text-decoration-none text-reset">
                 <div class="dash-card dash-card-gold p-3 h-100">
-                    <div class="small text-warning-emphasis">Paie à régler</div>
+                    <div class="small text-warning-emphasis">{{ __('messages.paie_a_regler') }}</div>
                     <div class="kpi-value my-2 text-dark">{{ number_format($paieARegler, 0, ',', ' ') }} DH</div>
-                    <div class="small text-danger">Régler →</div>
+                    <div class="small text-danger">{{ __('messages.regler') }} →</div>
                 </div>
             </a>
         </div>
@@ -89,34 +91,34 @@
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="dash-card p-3 h-100">
-                <div class="small-muted">Encaissements du mois</div>
+                <div class="small-muted">{{ __('messages.encaissements_du_mois') }}</div>
                 <div class="kpi-value my-2">{{ number_format($encaisseMois, 0, ',', ' ') }} DH</div>
                 <div class="small {{ $evolutionEncaissement >= 0 ? 'text-success' : 'text-danger' }}">
-                    {{ $evolutionEncaissement >= 0 ? '▲' : '▼' }} {{ abs($evolutionEncaissement) }}% vs mois précédent
+                    {{ $evolutionEncaissement >= 0 ? '▲' : '▼' }} {{ abs($evolutionEncaissement) }}% {{ __('messages.vs_mois_precedent') }}
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="dash-card p-3 h-100">
-                <div class="small-muted">Soldes restant dus</div>
+                <div class="small-muted">{{ __('messages.soldes_restant_dus') }}</div>
                 <div class="kpi-value my-2">{{ number_format($soldeRestant, 0, ',', ' ') }} DH</div>
-                <div class="small-muted">Sur {{ $dossiersAvecSolde }} dossiers</div>
+                <div class="small-muted">{{ __('messages.sur_dossiers', ['count' => $dossiersAvecSolde]) }}</div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="dash-card p-3 h-100">
-                <div class="small-muted">Ouverts ce mois</div>
+                <div class="small-muted">{{ __('messages.ouverts_ce_mois') }}</div>
                 <div class="kpi-value my-2">{{ $ouvertsMois }}</div>
                 <div class="small {{ $evolutionOuverts >= 0 ? 'text-success' : 'text-danger' }}">
-                    {{ $evolutionOuverts >= 0 ? '▲' : '▼' }} {{ abs($evolutionOuverts) }} vs mois précédent
+                    {{ $evolutionOuverts >= 0 ? '▲' : '▼' }} {{ abs($evolutionOuverts) }} {{ __('messages.vs_mois_precedent') }}
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="dash-card p-3 h-100">
-                <div class="small-muted">Biens indisponibles</div>
+                <div class="small-muted">{{ __('messages.biens_indisponibles') }}</div>
                 <div class="kpi-value my-2">{{ $biensIndisponibles }}</div>
-                <div class="small-muted">{{ $incidentsOuverts }} incidents ouverts</div>
+                <div class="small-muted">{{ __('messages.incidents_ouverts_count', ['count' => $incidentsOuverts]) }}</div>
             </div>
         </div>
     </div>
@@ -126,8 +128,8 @@
         <div class="col-lg-8">
             <div class="dash-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fw-bold">Dossiers proches de la signature</div>
-                    <a href="{{ url('/dossiers') }}" class="small text-danger text-decoration-none">Voir tout</a>
+                    <div class="fw-bold">{{ __('messages.dossiers_proches_signature') }}</div>
+                    <a href="{{ url('/dossiers') }}" class="small text-danger text-decoration-none">{{ __('messages.voir_tout') }}</a>
                 </div>
 
                 @forelse($dossiersProches as $d)
@@ -137,21 +139,21 @@
                                 <div class="fw-semibold">{{ $d['objet'] }}</div>
                                 <div class="small-muted">{{ $d['reference'] }} · {{ $d['subtitle'] }}</div>
                             </div>
-                            <div class="small fw-semibold">{{ $d['ok'] }}/{{ $d['total'] }} conditions</div>
+                            <div class="small fw-semibold">{{ $d['ok'] }}/{{ $d['total'] }} {{ __('messages.conditions') }}</div>
                         </div>
                         <div class="progress progress-thin mt-2">
                             <div class="progress-bar {{ $d['color'] }}" style="width: {{ $d['pct'] }}%"></div>
                         </div>
                     </div>
                 @empty
-                    <div class="text-muted small">Aucun dossier en cours.</div>
+                    <div class="text-muted small">{{ __('messages.aucun_dossier_en_cours') }}</div>
                 @endforelse
             </div>
         </div>
 
         <div class="col-lg-4">
             <div class="dash-card p-3 h-100">
-                <div class="fw-bold mb-3">Activité récente</div>
+                <div class="fw-bold mb-3">{{ __('messages.activite_recente') }}</div>
 
                 @forelse($activiteRecente as $act)
                     <div class="d-flex align-items-start mb-3">
@@ -162,7 +164,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="text-muted small">Aucune activité.</div>
+                    <div class="text-muted small">{{ __('messages.aucune_activite') }}</div>
                 @endforelse
             </div>
         </div>
@@ -174,16 +176,16 @@
         <div class="col-lg-6">
             <div class="dash-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fw-bold">Dossiers par statut</div>
+                    <div class="fw-bold">{{ __('messages.dossiers_par_statut') }}</div>
                     <span class="badge bg-light text-dark">{{ $date->translatedFormat('F Y') }}</span>
                 </div>
 
                 @php
                     $statutConfig = [
-                        'ouvert'   => ['label' => 'Ouvert',   'bar' => 'statut-bar-info'],
-                        'en_cours' => ['label' => 'En cours', 'bar' => 'statut-bar-primary'],
-                        'signe'    => ['label' => 'Signé',    'bar' => 'statut-bar-danger'],
-                        'archive'  => ['label' => 'Archivé',  'bar' => 'statut-bar-secondary'],
+                        'ouvert'   => ['label' => __('messages.statut_ouvert'),   'bar' => 'statut-bar-info'],
+                        'en_cours' => ['label' => __('messages.statut_en_cours'), 'bar' => 'statut-bar-primary'],
+                        'signe'    => ['label' => __('messages.statut_signe'),    'bar' => 'statut-bar-danger'],
+                        'archive'  => ['label' => __('messages.statut_archive'),  'bar' => 'statut-bar-secondary'],
                     ];
                     $maxStatut = max(1, (int) collect($statutConfig)->keys()->map(fn($k) => $dossiersParStatut[$k] ?? 0)->max());
                 @endphp
@@ -210,33 +212,33 @@
         <div class="col-lg-6">
             <div class="dash-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fw-bold">Salaires · {{ $date->translatedFormat('F Y') }}</div>
+                    <div class="fw-bold">{{ __('messages.salaires') }} · {{ $date->translatedFormat('F Y') }}</div>
                     <span>🔒</span>
                 </div>
 
                 <div class="row g-2">
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Validés ou payés</div>
+                            <div class="small-muted">{{ __('messages.valides_ou_payes') }}</div>
                             <div class="fw-bold mt-1">{{ number_format($salaires['valides_payes'], 0, ',', ' ') }} DH</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Payés</div>
+                            <div class="small-muted">{{ __('messages.payes') }}</div>
                             <div class="fw-bold mt-1">{{ number_format($salaires['payes'], 0, ',', ' ') }} DH</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Reste à régler</div>
+                            <div class="small-muted">{{ __('messages.reste_a_regler') }}</div>
                             <div class="fw-bold mt-1 text-danger">{{ number_format($salaires['reste'], 0, ',', ' ') }} DH</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Brouillons</div>
-                            <div class="fw-bold mt-1">{{ $salaires['brouillons'] }} fiche(s)</div>
+                            <div class="small-muted">{{ __('messages.brouillons') }}</div>
+                            <div class="fw-bold mt-1">{{ $salaires['brouillons'] }} {{ __('messages.fiches') }}</div>
                         </div>
                     </div>
                 </div>
@@ -246,17 +248,17 @@
         {{-- Personnel --}}
         <div class="col-lg-6">
             <div class="dash-card p-3 h-100">
-                <div class="fw-bold mb-3">Personnel</div>
+                <div class="fw-bold mb-3">{{ __('messages.personnel') }}</div>
                 <div class="row g-2">
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Effectif actif</div>
+                            <div class="small-muted">{{ __('messages.effectif_actif') }}</div>
                             <div class="fw-bold mt-1">{{ $effectifActif }}</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Absents aujourd'hui</div>
+                            <div class="small-muted">{{ __('messages.absents_aujourdhui') }}</div>
                             <div class="fw-bold mt-1">{{ $absentsAujourdhui }}</div>
                         </div>
                     </div>
@@ -267,29 +269,29 @@
         {{-- Équipements --}}
         <div class="col-lg-6">
             <div class="dash-card p-3 h-100">
-                <div class="fw-bold mb-3">Équipements</div>
+                <div class="fw-bold mb-3">{{ __('messages.equipements') }}</div>
                 <div class="row g-2">
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Biens indisponibles</div>
+                            <div class="small-muted">{{ __('messages.biens_indisponibles') }}</div>
                             <div class="fw-bold mt-1">{{ $biensIndisponibles }}</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Incidents ouverts</div>
+                            <div class="small-muted">{{ __('messages.incidents_ouverts') }}</div>
                             <div class="fw-bold mt-1">{{ $incidentsOuverts }}</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Articles sous le seuil</div>
+                            <div class="small-muted">{{ __('messages.articles_sous_seuil') }}</div>
                             <div class="fw-bold mt-1">{{ $articlesSousSeuil }}</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="box-soft">
-                            <div class="small-muted">Coût des interventions</div>
+                            <div class="small-muted">{{ __('messages.cout_interventions') }}</div>
                             <div class="fw-bold mt-1">{{ number_format($coutInterventions, 0, ',', ' ') }} DH</div>
                         </div>
                     </div>
@@ -299,7 +301,7 @@
     </div>
 
     <div class="small-muted mt-2">
-        ⓘ Cliquez sur un indicateur pour ouvrir la liste filtrée qui explique son total.
+        ⓘ {{ __('messages.cliquez_indicateur') }}
     </div>
 </div>
 @endsection

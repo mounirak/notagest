@@ -111,8 +111,49 @@ class DashboardController extends Controller
         ));
     }
 
+    public function export(Request $request)
+    {
+        abort_unless(auth()->user()->hasRole('notaire'), 403);
+
+        $monthParam = $request->input('month', now()->format('Y-m'));
+        $date = \Carbon\Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+        $start = $date->copy()->startOfMonth();
+        $end   = $date->copy()->endOfMonth();
+
+        $encaisseMois = \App\Models\Payment::where('statut', 'valide')
+            ->whereBetween('date_paiement', [$start, $end])->sum('montant');
+
+        $participations = \App\Models\Participation::withSum([
+            'payments as total_paye' => fn ($q) => $q->where('statut', 'valide'),
+        ], 'montant')->get();
+
+        $soldeRestant = $participations->sum(
+            fn ($p) => max(0, (float) $p->montant_du - (float) ($p->total_paye ?? 0))
+        );
+
+        $biensIndisponibles = \App\Models\Asset::indisponible()->count();
+        $incidentsOuverts   = \App\Models\Incident::ouvert()->count();
+
+        $filename = 'dashboard-' . $date->format('Y-m') . '.csv';
+
+        return response()->streamDownload(function () use ($encaisseMois, $soldeRestant, $biensIndisponibles, $incidentsOuverts, $date) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM UTF-8
+
+            fputcsv($out, ['NotaGest — Dashboard Notaire', $date->format('Y-m')], ';');
+            fputcsv($out, [], ';');
+            fputcsv($out, ['Indicateur', 'Valeur'], ';');
+            fputcsv($out, [__('messages.encaissements_du_mois'), $encaisseMois], ';');
+            fputcsv($out, [__('messages.soldes_restant_dus'), $soldeRestant], ';');
+            fputcsv($out, [__('messages.biens_indisponibles'), $biensIndisponibles], ';');
+            fputcsv($out, [__('messages.incidents_ouverts'), $incidentsOuverts], ';');
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     // =========================================================
-    // DASHBOARD NOTAIRE (déjà en place)
+    // DASHBOARD NOTAIRE 
     // =========================================================
     private function notaireDashboard(Request $request)
     {
@@ -123,23 +164,30 @@ class DashboardController extends Controller
         $prevStart = $start->copy()->subMonth()->startOfMonth();
         $prevEnd = $prevStart->copy()->endOfMonth();
 
-        // À TRAITER
+        // ================= À TRAITER =================
         $actesAValider = 0;
         if (Schema::hasTable('actes') && Schema::hasColumn('actes', 'statut')) {
             $actesAValider = \DB::table('actes')->where('statut', 'en_attente')->count();
         }
 
-        $piecesAVerifier = Schema::hasTable('document_versions')
-            ? DocumentVersion::whereNull('reviewed_at')->count()
+        // Pièces à vérifier = demandes au statut "submitted" (le client a déposé, l'étude doit contrôler)
+        $piecesAVerifier = Schema::hasTable('document_requests')
+            ? \App\Models\DocumentRequest::where('status', 'submitted')->count()
             : 0;
 
-        $pretsASigner = Dossier::where('statut', 'en_cours')->count();
+        // Prêts à signer = dossiers en_cours où TOUTES les pièces sont acceptées
+        $pretsASigner = Dossier::where('statut', 'en_cours')
+            ->has('participations')
+            ->whereDoesntHave('participations.documentRequests', function ($q) {
+                $q->whereIn('status', ['pending', 'submitted', 'rejected']);
+            })
+            ->count();
 
         $incidentsOuverts = Schema::hasTable('incidents')
             ? Incident::ouvert()->count()
             : 0;
 
-        // SALAIRES
+        // ================= SALAIRES =================
         $fichesMois = collect();
         if (Schema::hasTable('fiches_paie')) {
             $fichesMois = FichePaie::with('lignes')
@@ -154,9 +202,16 @@ class DashboardController extends Controller
         foreach ($fichesMois as $f) {
             $st = strtolower($f->statut);
             $net = $f->net();
-            if (in_array($st, ['validee', 'valide', 'payee', 'paye'])) $validesPayes += $net;
-            if (in_array($st, ['payee', 'paye'])) $payes += $net;
-            if ($st === 'brouillon') $brouillons++;
+            // statuts réels : brouillon, validee, payee
+            if (in_array($st, ['validee', 'payee'], true)) {
+                $validesPayes += $net;
+            }
+            if ($st === 'payee') {
+                $payes += $net;
+            }
+            if ($st === 'brouillon') {
+                $brouillons++;
+            }
         }
         $paieARegler = max(0, $validesPayes - $payes);
         $salaires = [
@@ -166,7 +221,7 @@ class DashboardController extends Controller
             'brouillons' => $brouillons,
         ];
 
-        // FINANCES
+        // ================= FINANCES =================
         $encaisseMois = Payment::where('statut', 'valide')
             ->whereBetween('date_paiement', [$start, $end])
             ->sum('montant');
@@ -193,7 +248,7 @@ class DashboardController extends Controller
             ->unique()
             ->count();
 
-        // DOSSIERS
+        // ================= DOSSIERS =================
         $ouvertsMois = Dossier::whereBetween('ouvert_le', [$start, $end])->count();
         $ouvertsPrecedent = Dossier::whereBetween('ouvert_le', [$prevStart, $prevEnd])->count();
         $evolutionOuverts = $ouvertsMois - $ouvertsPrecedent;
@@ -202,6 +257,7 @@ class DashboardController extends Controller
             ->groupBy('statut')
             ->pluck('total', 'statut');
 
+        // Dossiers proches de la signature — conditions détaillées
         $dossiersProches = Dossier::withCount('participations')
             ->whereIn('statut', ['ouvert', 'en_cours'])
             ->latest('updated_at')
@@ -210,20 +266,57 @@ class DashboardController extends Controller
             ->map(function ($d) {
                 $total = 5;
                 $ok = 0;
-                if ($d->notaire_id) $ok++;
-                if ($d->participations_count > 0) $ok += 2;
-                if ($d->statut === 'en_cours') $ok++;
+                $missing = [];
 
+                // 1. Notaire assigné
+                if ($d->notaire_id) {
+                    $ok++;
+                } else {
+                    $missing[] = 'notaire';
+                }
+
+                // 2. Client rattaché
+                if ($d->participations_count > 0) {
+                    $ok++;
+                } else {
+                    $missing[] = 'client';
+                }
+
+                // 3. Dossier en cours
+                if (in_array($d->statut, ['en_cours', 'signe', 'archive'], true)) {
+                    $ok++;
+                } else {
+                    $missing[] = 'traitement non démarré';
+                }
+
+                // 4. Toutes pièces acceptées
+                $pendingDocs = 0;
                 if (Schema::hasTable('document_requests')) {
-                    $pending = \DB::table('document_requests')
+                    $pendingDocs = \DB::table('document_requests')
                         ->join('participations', 'participations.id', '=', 'document_requests.participation_id')
                         ->where('participations.dossier_id', $d->id)
                         ->whereIn('document_requests.status', ['pending', 'submitted', 'rejected'])
                         ->count();
-                    if ($pending === 0) $ok++;
+                }
+                if ($pendingDocs === 0) {
+                    $ok++;
+                } else {
+                    $missing[] = $pendingDocs . ' pièce(s)';
                 }
 
-                $ok = min($ok, $total);
+                // 5. Solde payé (toutes participations soldées)
+                $partsDossier = Participation::where('dossier_id', $d->id)
+                    ->withSum(['payments as total_paye' => fn ($q) => $q->where('statut', 'valide')], 'montant')
+                    ->get();
+                $hasSolde = $partsDossier->contains(
+                    fn ($p) => ((float) $p->montant_du - (float) ($p->total_paye ?? 0)) > 0
+                );
+                if (!$hasSolde) {
+                    $ok++;
+                } else {
+                    $missing[] = 'paiement';
+                }
+
                 $pct = $total > 0 ? round(($ok / $total) * 100) : 0;
                 $color = $pct >= 80 ? 'bg-success' : ($pct >= 50 ? 'bg-warning' : 'bg-danger');
 
@@ -234,11 +327,11 @@ class DashboardController extends Controller
                     'total' => $total,
                     'pct' => $pct,
                     'color' => $color,
-                    'subtitle' => $ok >= $total ? 'Tout est prêt' : 'Manque : ' . ($total - $ok) . ' condition(s)',
+                    'subtitle' => empty($missing) ? 'Tout est prêt' : 'Manque : ' . implode(', ', $missing),
                 ];
             });
 
-        // ÉQUIPEMENTS
+        // ================= ÉQUIPEMENTS =================
         $biensIndisponibles = Schema::hasTable('assets')
             ? Asset::indisponible()->count()
             : 0;
@@ -251,7 +344,7 @@ class DashboardController extends Controller
             ? Intervention::whereBetween('closed_at', [$start, $end])->sum('real_cost')
             : 0;
 
-        // PERSONNEL
+        // ================= PERSONNEL =================
         $effectifActif = Schema::hasTable('employes')
             ? Employe::where('statut', 'actif')->count()
             : 0;
@@ -263,7 +356,7 @@ class DashboardController extends Controller
                 ->count()
             : 0;
 
-        // ACTIVITÉ RÉCENTE
+        // ================= ACTIVITÉ RÉCENTE =================
         $events = collect();
 
         if (Schema::hasTable('payments')) {
