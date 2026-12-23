@@ -329,4 +329,18 @@ return [
     'declare_par' => 'Reported by',
     'le' => 'on',
     'aucun_incident_ouvert' => 'No open incident.',
+    // accounts (Abdelhadi)
+    'creer_compte' => 'Create an account',
+    'role' => 'Role',
+    'langue' => 'Language',
+    'compte_actif' => 'Active',
+    'compte_inactif' => 'Disabled',
+    'activer' => 'Enable',
+    'desactiver' => 'Disable',
+    'fiche_client' => 'Client record',
+    'fiche_client_aide' => 'Only for a client account: choose their record (clients without an account).',
+    'invitation_explication' => 'A link to choose a password will be sent by email.',
+    'compte_cree' => 'Account created, invitation sent.',
+    'compte_modifie' => 'Account updated.',
+    'pas_soi_meme' => 'You cannot disable your own account.',
 ];

@@ -3,6 +3,25 @@
 @section('content')
     <h1 class="h3 mb-4">{{ __('document_versions.heading') }}</h1>
 
+    <h2 class="h5">{{ __('acte_publications.published_deeds') }}</h2>
+    @forelse($publishedDeeds as $deed)
+        <article class="card p-3 mb-2">
+            <h3 class="h6"><bdi>{{ $deed->title }}</bdi></h3>
+            <div><bdi>{{ $deed->sale_snapshot['reference'] }}</bdi> · {{ $deed->signed_on->format('d/m/Y') }}</div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ route('actes.published.pdf', [$deed, $locale]) }}"
+                       target="_blank" rel="noopener">PDF · {{ $label }}</a>
+                @endforeach
+            </div>
+        </article>
+    @empty
+        <p class="text-muted">{{ __('acte_publications.none') }}</p>
+    @endforelse
+    {{ $publishedDeeds->appends(request()->except('actes_page'))->links('pagination::bootstrap-5') }}
+
+    <h2 class="h5 mt-4">{{ __('document_requests.heading') }}</h2>
+
     @forelse($requests as $item)
         <article class="card p-3 mb-2">
             <h2 class="h5">
@@ -17,5 +36,5 @@
         <p class="text-muted">{{ __('document_requests.empty') }}</p>
     @endforelse
 
-    {{ $requests->links('pagination::bootstrap-5') }}
+    {{ $requests->appends(request()->except('page'))->links('pagination::bootstrap-5') }}
 @endsection

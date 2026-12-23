@@ -7,9 +7,6 @@ use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ClientController extends Controller
@@ -40,36 +37,9 @@ class ClientController extends Controller
 
     public function store(ClientRequest $request)
     {
-        $data = $this->clean($request->validated());
+        $client = Client::create($this->clean($request->validated()));
 
-        $client = DB::transaction(function () use ($data) {
-
-            // 1. إنشاء User إلا كان email موجود
-            $user = null;
-            if (!empty($data['email'])) {
-                $displayName = $data['type'] === 'morale'
-                    ? $data['raison_sociale']
-                    : trim(($data['prenom'] ?? '') . ' ' . ($data['nom'] ?? ''));
-
-                $user = User::create([
-                    'name'      => $displayName ?: 'Client',
-                    'email'     => $data['email'],
-                    'password'  => Hash::make(Str::random(16)), // كلمة سر مؤقتة
-                    'locale'    => 'fr',
-                    'is_active' => true,
-                ]);
-                $user->assignRole('client');
-            }
-
-            // 2. إنشاء Client مرتبط بـ User
-            return Client::create(array_merge($data, [
-                'user_id' => $user?->id,
-            ]));
-        });
-
-        return redirect()
-            ->route('clients.show', $client)
-            ->with('success', __('clients_ui.saved'));
+        return redirect()->route('clients.show', $client)->with('success', __('clients_ui.saved'));
     }
 
     public function show(Client $client)
