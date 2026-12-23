@@ -45,7 +45,7 @@
 
         @role('client')
             <a href="{{ route('espace-client.index') }}" class="{{ request()->routeIs('espace-client.*') ? 'active' : '' }}">{{ __('messages.mes_dossiers') }}</a>
-            <a href="#">{{ __('messages.documents') }}</a>
+            <a href="{{ route('document-versions.client-index') }}" class="{{ request()->routeIs('document-versions.*') ? 'active' : '' }}">{{ __('messages.documents') }}</a>
             <a href="{{ route('client.payments.index') }}"class="{{ request()->routeIs('client.payments.*') ? 'active' : '' }}">{{ __('messages.paiements') }}</a>
             <a href="#">{{ __('messages.notifications') }}</a>
         @endrole
