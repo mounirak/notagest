@@ -41,6 +41,18 @@ Une fiche employé peut exister sans compte de connexion.
 - PHP 8.2, Laravel 11 (MVC), MySQL, Blade et Bootstrap.
 - Laravel Breeze et Spatie Laravel Permission pour l’authentification et les rôles, avec contrôle des autorisations par ressource côté serveur.
 - Barryvdh Laravel DomPDF pour les actes et les reçus, avec vérification du rendu arabe dès le prototype.
+
+### Traduction automatique des actes
+
+NotaGest utilise un serveur LibreTranslate local pour compléter les traductions d’un acte en brouillon. Installez et démarrez le service avec les modèles français, anglais et arabe.
+
+```powershell
+python -m pip install libretranslate==1.11.0
+$env:PYTHONUTF8 = '1'
+libretranslate --host 127.0.0.1 --port 5000 --load-only fr,en,ar --update-models --disable-web-ui
+```
+
+L’adresse par défaut est `http://127.0.0.1:5000`. `LIBRETRANSLATE_URL` permet de choisir un autre port local. Dans la fiche d’un brouillon, **Traduire automatiquement** complète les champs manquants. Les identifiants, les références et les traductions déjà saisies sont conservés. Relisez les textes avant la validation.
 - Laragon ou XAMPP pour l’environnement local. GitHub pour le code et [Jira NOTA](https://uca-team-wms2g2ec.atlassian.net/jira/software/projects/NOTA/boards/3/backlog) pour le suivi des tâches.
 
 ## Répartition proposée

@@ -336,4 +336,18 @@ return [
     'declare_par' => 'Déclaré par',
     'le' => 'le',
     'aucun_incident_ouvert' => 'Aucun incident ouvert.',
+    // comptes (Abdelhadi)
+    'creer_compte' => 'Créer un compte',
+    'role' => 'Rôle',
+    'langue' => 'Langue',
+    'compte_actif' => 'Actif',
+    'compte_inactif' => 'Désactivé',
+    'activer' => 'Activer',
+    'desactiver' => 'Désactiver',
+    'fiche_client' => 'Fiche client',
+    'fiche_client_aide' => 'Seulement pour un compte client : choisir sa fiche (clients sans compte).',
+    'invitation_explication' => 'Un lien pour choisir son mot de passe sera envoyé par email.',
+    'compte_cree' => 'Compte créé, invitation envoyée.',
+    'compte_modifie' => 'Compte mis à jour.',
+    'pas_soi_meme' => 'Vous ne pouvez pas désactiver votre propre compte.',
 ];

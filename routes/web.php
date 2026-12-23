@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\AbsenceController;
+use App\Http\Controllers\ActeController;
+use App\Http\Controllers\ActePublicationController;
+use App\Http\Controllers\ActTemplateController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InterventionController;
@@ -13,11 +17,15 @@ use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\FichePaieController;
 use App\Http\Controllers\EspaceClientController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NotarySignatureController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ClientController;
+use App\Http\Controllers\SaleDeedPdfController;
+use App\Http\Controllers\CompteController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ClientPaymentController;
+use App\Http\Middleware\EnsureDocumentRequestsReady;
+use App\Http\Middleware\EnsureDocumentVersionsReady;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -36,6 +44,39 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::prefix('profil/signature')->middleware('role:notaire')->name('profile.signature.')->group(function () {
+        Route::get('/', [NotarySignatureController::class, 'edit'])->name('edit');
+        Route::put('/', [NotarySignatureController::class, 'update'])->name('update');
+        Route::delete('/', [NotarySignatureController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::resource('modeles-actes', ActTemplateController::class)
+        ->parameters(['modeles-actes' => 'template'])
+        ->names('templates')->except(['show', 'destroy'])
+        ->middleware('role:notaire|secretaire');
+
+    Route::middleware('role:notaire|secretaire')->group(function () {
+        Route::get('actes/vente/apercu/{dossier}', [ActeController::class, 'salePreview'])
+            ->whereNumber('dossier')->name('actes.sale-preview');
+        Route::get('actes/{acte}/pdf/{locale}', SaleDeedPdfController::class)
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.pdf');
+        Route::get('actes/{acte}/traductions/{locale}', [ActeController::class, 'editTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.edit');
+        Route::post('actes/{acte}/traductions/automatique', [ActeController::class, 'translateAutomatically'])
+            ->name('actes.translation.auto');
+        Route::put('actes/{acte}/traductions/{locale}', [ActeController::class, 'updateTranslation'])
+            ->whereIn('locale', ['fr', 'en', 'ar'])->name('actes.translation.update');
+        Route::resource('actes', ActeController::class)->except('destroy');
+    });
+
+    Route::prefix('actes/{acte}')->middleware('role:notaire')->name('actes.')->group(function () {
+        Route::post('/valider', [ActeController::class, 'validateDraft'])->name('validate');
+        Route::post('/rouvrir', [ActeController::class, 'reopen'])->name('reopen');
+        Route::post('/signer', [ActeController::class, 'sign'])->name('sign');
+        Route::get('/publication', [ActePublicationController::class, 'edit'])->name('publication.edit');
+        Route::put('/publication', [ActePublicationController::class, 'update'])->name('publication.update');
+    });
+
     Route::resource('demandes-documents', DocumentRequestController::class)
         ->only(['index', 'create', 'store'])
         ->names('document-requests')
@@ -44,6 +85,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware([EnsureDocumentVersionsReady::class])->group(function () {
         Route::get('/mes-documents', [DocumentVersionController::class, 'index'])
             ->middleware('role:client')->name('document-versions.client-index');
+        Route::get('/mes-documents/actes/{acte}/pdf/{locale}', [ActePublicationController::class, 'pdf'])
+            ->whereNumber('acte')->whereIn('locale', ['fr', 'en', 'ar'])
+            ->middleware('role:client')->name('actes.published.pdf');
 
         Route::prefix('demandes-documents/{documentRequest}/versions')->name('document-versions.')->group(function () {
             Route::get('/', [DocumentVersionController::class, 'show'])
@@ -73,36 +117,30 @@ Route::middleware(['auth', 'role:notaire|secretaire'])->group(function () {
     Route::post('dossiers/{dossier}/participations', [ParticipationController::class, 'store'])->name('participations.store');
     Route::put('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'update'])->name('participations.update');
     Route::delete('dossiers/{dossier}/participations/{participation}', [ParticipationController::class, 'destroy'])->name('participations.destroy');
+
     // ===== MODULE PAIEMENTS =====
-
-
     Route::get('/paiements', [PaymentController::class, 'index'])
         ->name('payments.index');
-
     Route::get('/paiements/create', [PaymentController::class, 'create'])
         ->name('payments.create');
-
     Route::post('/paiements', [PaymentController::class, 'store'])
         ->name('payments.store');
-
     Route::patch('/paiements/{payment}/annuler', [PaymentController::class, 'cancel'])
         ->name('payments.cancel');
-        Route::get('/paiements/{payment}/recu', [PaymentController::class, 'receipt'])
-    ->name('payments.receipt');
+    Route::get('/paiements/{payment}/recu', [PaymentController::class, 'receipt'])
+        ->name('payments.receipt');
 });
 
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::get('/espace-client', [EspaceClientController::class, 'index'])->name('espace-client.index');
     Route::get('/espace-client/dossiers/{dossier}', [EspaceClientController::class, 'show'])->name('espace-client.show');
     Route::get('/mon-espace/paiements', [ClientPaymentController::class, 'index'])
-    ->name('client.payments.index');
-
+        ->name('client.payments.index');
     Route::get('/mon-espace/paiements/{payment}/recu', [ClientPaymentController::class, 'receipt'])
         ->name('client.payments.receipt');
     Route::post('/documents/{documentRequest}/upload', [EspaceClientController::class, 'upload'])->name('documents.upload');
-    Route::post('/espace-client/documents/{documentRequest}/upload',[EspaceClientController::class, 'upload'])
-        ->name('espace-client.documents.upload')
-        ->middleware(['auth', 'role:client']);
+    Route::post('/espace-client/documents/{documentRequest}/upload', [EspaceClientController::class, 'upload'])
+        ->name('espace-client.documents.upload');
 });
 
 Route::post('/module-locale', [LanguageController::class, 'update'])->middleware(['auth', 'role:notaire|secretaire|client'])->name('module-locale.update');
@@ -110,7 +148,6 @@ Route::post('/module-locale', [LanguageController::class, 'update'])->middleware
 // ===== NOTAIRE SEULEMENT (Abdelhadi) : personnel, absences, paie, comptes =====
 // un autre rôle reçoit une erreur 403
 Route::middleware(['auth', 'role:notaire'])->group(function () {
-    // pages provisoires, remplacées par les contrôleurs dans les tâches suivantes
     // personnel (F13)
     Route::resource('employes', EmployeController::class)->except(['destroy']);
     Route::patch('employes/{employe}/sortie', [EmployeController::class, 'sortie'])->name('employes.sortie');
@@ -120,6 +157,7 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::resource('absences', AbsenceController::class)->only(['index', 'create', 'store']);
     Route::patch('absences/{absence}/accorder', [AbsenceController::class, 'accorder'])->name('absences.accorder');
     Route::patch('absences/{absence}/refuser', [AbsenceController::class, 'refuser'])->name('absences.refuser');
+
     // paie (F15, F16) : adresse /paie, noms de route fiches-paie.*
     Route::resource('paie', FichePaieController::class)
         ->only(['index', 'create', 'store', 'show'])
@@ -129,7 +167,12 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::delete('paie/{fichePaie}/lignes/{ligne}', [FichePaieController::class, 'supprimerLigne'])->name('fiches-paie.lignes.destroy');
     Route::patch('paie/{fichePaie}/valider', [FichePaieController::class, 'valider'])->name('fiches-paie.valider');
     Route::patch('paie/{fichePaie}/payer', [FichePaieController::class, 'payer'])->name('fiches-paie.payer');
-    Route::view('/comptes', 'bientot')->name('comptes.index');
+
+    // comptes (F01) — version Controller
+    Route::get('comptes', [CompteController::class, 'index'])->name('comptes.index');
+    Route::get('comptes/create', [CompteController::class, 'create'])->name('comptes.create');
+    Route::post('comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::patch('comptes/{user}/etat', [CompteController::class, 'changerEtat'])->name('comptes.etat');
 
     // ===== MODULE ÉQUIPEMENTS =====
     Route::resource('equipements', AssetController::class)
@@ -163,11 +206,9 @@ Route::middleware(['auth', 'role:notaire'])->group(function () {
     Route::post('consommables/{consommable}/movement', [ConsumableController::class, 'movement'])
         ->name('consommables.movement');
 
+    // Dashboard export
     Route::get('/dashboard/export', [DashboardController::class, 'export'])
         ->name('dashboard.export');
 });
-
-
-
 
 require __DIR__.'/auth.php';

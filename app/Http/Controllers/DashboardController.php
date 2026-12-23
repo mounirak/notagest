@@ -166,10 +166,9 @@ class DashboardController extends Controller
 
         // ================= À TRAITER =================
         $actesAValider = 0;
-        if (Schema::hasTable('actes') && Schema::hasColumn('actes', 'statut')) {
-            $actesAValider = \DB::table('actes')->where('statut', 'en_attente')->count();
+        if (Schema::hasTable('actes') && Schema::hasColumn('actes', 'status')) {
+            $actesAValider = \DB::table('actes')->where('status', \App\Models\Acte::DRAFT)->count();
         }
-
         // Pièces à vérifier = demandes au statut "submitted" (le client a déposé, l'étude doit contrôler)
         $piecesAVerifier = Schema::hasTable('document_requests')
             ? \App\Models\DocumentRequest::where('status', 'submitted')->count()

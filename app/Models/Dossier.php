@@ -34,4 +34,9 @@ class Dossier extends Model
     {
         return $this->hasMany(Participation::class);
     }
+
+    public function actes(): HasMany
+    {
+        return $this->hasMany(Acte::class);
+    }
 }

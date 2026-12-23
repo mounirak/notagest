@@ -24,6 +24,8 @@ class Participation extends Model
     {
         return $this->belongsTo(Dossier::class);
     }
+
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
